@@ -577,6 +577,7 @@ main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .namepill{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 .setsec{max-width:720px;border-top:1px solid var(--line);padding:16px 0 6px}.setsec h2{font-size:17px;margin:0 0 10px}.setsec p{font-size:15px;line-height:1.55;margin:0 0 10px}
 .setsec .seg button{color:var(--ink);font:inherit;font-size:14px;font-weight:600}.setsec .seg button[aria-pressed="true"]{color:var(--surface)}
+.setsel{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;flex-wrap:wrap}.setrow>span{font-weight:600}
 .setbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.setact{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
@@ -610,7 +611,8 @@ ul.ordl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .rxi-k{flex-basis:100%;font-size:13px;color:var(--sev-adjust);font-weight:600}
 .afwrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
 .aflist{display:grid;gap:2px;max-height:75vh;overflow:auto;position:sticky;top:110px}.aflist .entry b{font-size:14px;font-weight:600}
-@media (max-width:760px){.afwrap{grid-template-columns:1fr}.aflist{position:static;max-height:none}}
+.afback{display:none}
+@media (max-width:760px){.afwrap{grid-template-columns:1fr}.aflist{position:static;max-height:none}.afwrap.has-cur .aflist{display:none}.afback{display:inline-block;margin:0 0 12px;font-size:15px}}
 .afmain{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-height:200px}
 [data-style="swiss"] .pblock,[data-style="swiss"] .pcard,[data-style="swiss"] .afmain{border-color:var(--ink)}
 .dz-freq{margin:2px 0 0;font-weight:600;color:var(--muted)}
@@ -6922,6 +6924,7 @@ document.addEventListener("click",e=>{
   else if(ds.fcreset){ if(confirm("Reset all flashcard progress?")){ try{ localStorage.removeItem("affinity.srs"); }catch(err){} renderLearn(); } }
 });
 document.addEventListener("click",e=>{ if(state.view==="set"&&e.target.closest("[data-fcreset]")&&confirm("Reset all flashcard progress?")){ try{ localStorage.removeItem("affinity.srs"); }catch(err){} } });
+document.addEventListener("change",e=>{ if(e.target.matches("[data-setstart]")) setPref("start",e.target.value); });
 document.addEventListener("change",e=>{ if(e.target.matches("[data-fcnew]")){ const s=fcStore(); s.newPer=+e.target.value; fcSave(s); renderLearn(); } });
 document.addEventListener("keydown",e=>{
   if(state.view!=="learn"||state.spec==="im"||!FC.q||FC.i>=FC.q.length||e.metaKey||e.ctrlKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
@@ -10857,7 +10860,7 @@ fm_asthma:{ name:"Asthma (adults & adolescents)", short:"Asthma", area:"Chronic 
     "Bronchodilator response on spirometry: FEV1 or FVC rises by 12% or more and by 200 mL or more, 10–15 min after a SABA.",
     "Daily peak flow variability above 10% over 2 weeks (adults) supports variable airflow.",
     "FeNO above 50 ppb supports type 2 asthma. A low value does not exclude asthma.",
-    "Confirm the diagnosis before starting ICS when possible. It is harder to prove once treated."
+    "Making the diagnosis before starting ICS when possible. It is harder to prove once treated."
   ],
   size:[
     "Symptom control: the 4 GINA questions about the past 4 weeks (score below).",
@@ -14593,7 +14596,1512 @@ n_bells:{ name:"Bell's palsy", short:"Bell's palsy", area:"Headache & other", ne
   ] },
 };
 Object.assign(PROB, PRONEURO);
-const NEURO_AREAS=["Stroke & bleeds","Seizures","Neuromuscular & MS","Infection & emergencies","Headache & other"];
+const NEURO_AREAS=["Stroke & bleeds","Seizures","Neuromuscular & MS","Movement & cognition","Infection & emergencies","Headache & other"];
+
+/* New ward problems (internal medicine) */
+const PROB5 = {
+sab:{ name:"S. aureus bacteremia and endocarditis", short:"S. aureus bacteremia", area:"Infections",
+  suspect:["Any blood culture growing S. aureus. It is never a contaminant.",
+    "Fever with IV drug use, a prosthetic valve or cardiac device, a central line, hemodialysis, or a new murmur.",
+    "Embolic signs: stroke, splinter hemorrhages, Janeway lesions, septic emboli in the lungs, or new back pain (vertebral osteomyelitis or epidural abscess)."],
+  mimics:[
+    ["Contaminant","Coagulase-negative staph in 1 of 2 bottles is often a contaminant. S. aureus never is."],
+    ["Line infection without endocarditis","Clears quickly after line removal, with a negative echo."],
+    ["Other deep source","Septic joint, vertebral osteomyelitis, epidural or psoas abscess. Ask about joint and back pain."],
+    ["Noninfective endocarditis","Cancer or lupus with sterile vegetations and negative cultures."]
+  ],
+  confirm:[
+    "Repeat blood cultures every 24–48 h until negative. Day 1 of therapy is the first negative culture.",
+    "TTE in everyone. TEE if high risk: positive cultures after 72 h, prosthetic valve or device, IV drug use, embolic signs, or an abnormal TTE.",
+    "Use the Duke-ISCVID 2023 criteria for endocarditis.",
+    "Find and remove the source: lines, abscesses. Spine MRI if back pain."
+  ],
+  size:[
+    "Uncomplicated: no endocarditis or implanted prosthesis, cultures negative within 72 h, fever gone within 72 h, no metastatic infection. 14 days IV.",
+    "Complicated: anything else. 4–6 weeks.",
+    "Endocarditis: 6 weeks for a native valve, 6 weeks or more for a prosthetic valve."
+  ],
+  dispo:[
+    "Admit everyone. Get an infectious diseases consult: it lowers mortality.",
+    "Cardiac surgery consult for endocarditis with heart failure, abscess, heart block, a large vegetation with emboli, or persistent bacteremia.",
+    "ICU for septic shock."
+  ],
+  forks:[
+    {k:"mrsa", q:"MRSA (or susceptibilities pending)?"},
+    {k:"ie", q:"Endocarditis: on echo or by Duke criteria?"},
+    {k:"prost", q:"Prosthetic valve or cardiac device?"},
+    {k:"pcn", q:"Severe penicillin or cephalosporin allergy?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Two sets of blood cultures before antibiotics, then repeat every 24–48 h until negative."},
+      {text:"Remove infected or unneeded central lines. Drain abscesses."},
+      {text:"Infectious diseases consult and TTE."} ]},
+    {if:{mrsa:false, pcn:false}, label:"MSSA", items:[
+      {text:"Cefazolin 2 g IV every 8 h (adjust for kidney function). As effective as nafcillin with fewer side effects."},
+      {text:"Nafcillin or oxacillin 2 g IV every 4 h", or:"or"},
+      {text:"Empiric start before susceptibilities: vancomycin plus cefazolin, then narrow."} ]},
+    {if:{mrsa:true}, label:"MRSA", items:[
+      {text:"Vancomycin IV, dosed by AUC (target 400–600 mg·h/L) with pharmacy."},
+      {text:"Daptomycin 8–10 mg/kg IV daily (not for pneumonia). Check CK weekly.", or:"or"} ]},
+    {if:{mrsa:false, pcn:true}, label:"MSSA with severe beta-lactam allergy", items:[
+      {text:"Vancomycin IV dosed by AUC, or daptomycin 8–10 mg/kg IV daily."},
+      {text:"Many patients with a penicillin allergy tolerate cefazolin. Ask pharmacy or allergy about a test dose."} ]},
+    {if:{prost:true, ie:true}, label:"Prosthetic valve endocarditis (AHA 2015)", items:[
+      {text:"Add rifampin 300 mg PO or IV every 8 h for 6 weeks or more."},
+      {text:"Add gentamicin 1 mg/kg IV every 8 h for the first 2 weeks."},
+      {text:"Base drug: nafcillin or oxacillin (MSSA) or vancomycin (MRSA)."} ]}
+  ],
+  other:["CBC, BMP, CRP. Vancomycin levels with pharmacy.",
+    "ECG at baseline and if new symptoms: a new or lengthening PR interval suggests an aortic root abscess.",
+    "HIV and hepatitis C testing if IV drug use. Offer medication for opioid use disorder.",
+    "Spine MRI for back pain. Exam of joints and skin for metastatic infection."],
+  expect:["Fever settles within 3–5 days.",
+    "MSSA cultures usually clear within 2–4 days. MRSA can take longer."],
+  notImproving:["Cultures still positive after 3–5 days: look for an undrained source (abscess, septic joint, epidural abscess, retained line) and get a TEE.",
+    "Persistent MRSA bacteremia: higher-dose daptomycin with or without ceftaroline, guided by ID.",
+    "New heart failure or heart block: cardiac surgery."],
+  deescalate:["Switch vancomycin to cefazolin as soon as MSSA is confirmed. Beta-lactams work better for MSSA.",
+    "Oral step-down for selected stable patients is an option with ID guidance (POET trial for left-sided endocarditis)."],
+  watch:["New murmur or heart failure, heart block, stroke or other emboli",
+    "AKI on vancomycin",
+    "New back or joint pain"],
+  stop:["Place a PICC only after cultures have been negative for 48–72 h.",
+    "OPAT plan with ID, weekly labs, and a set stop date counted from the first negative culture.",
+    "People who inject drugs: start medication for opioid use disorder and a harm-reduction plan."],
+  pearls:["Never call S. aureus in a blood culture a contaminant.",
+    "Count duration from the first negative culture, not from admission.",
+    "An ID consult lowers mortality in S. aureus bacteremia.",
+    "Cefazolin is as good as nafcillin for MSSA and better tolerated."],
+  oneliner:"[age]-year-old [sex] with [MSSA/MRSA] bacteremia from [source], [uncomplicated/complicated], [with/without] endocarditis.",
+  tags:{mrsa:"MRSA", ie:"endocarditis", prost:"prosthetic valve or device", pcn:"severe beta-lactam allergy"},
+  src:[["IDSA 2011 MRSA guideline (Liu, CID)","https://academic.oup.com/cid/article/52/3/e18/306145"],
+    ["AHA 2015 infective endocarditis statement (Baddour, Circulation)","https://www.ahajournals.org/doi/10.1161/CIR.0000000000000296"],
+    ["Duke-ISCVID 2023 criteria (Fowler, CID)","https://doi.org/10.1093/cid/ciad271"],
+    ["POET trial (Iversen, NEJM 2019)","https://www.nejm.org/doi/full/10.1056/NEJMoa1808312"]] },
+
+biliary:{ name:"Acute cholangitis and cholecystitis", short:"cholangitis or cholecystitis", area:"GI & liver",
+  suspect:["Right upper quadrant pain, fever, and a positive Murphy sign: cholecystitis.",
+    "Fever or chills, jaundice, and right upper quadrant pain (Charcot triad): cholangitis. Confusion and low blood pressure added means severe disease.",
+    "Older adults may present with sepsis alone."],
+  mimics:[
+    ["Biliary colic","Pain under 6 h, no fever, normal white count."],
+    ["Common bile duct stone without infection","Abnormal liver tests and a dilated duct, but no fever."],
+    ["Acute hepatitis","AST and ALT very high, no dilated ducts."],
+    ["Pancreatitis","Lipase 3 times normal or more. Gallstones can cause both."],
+    ["Right lower lobe pneumonia, peptic ulcer","Chest X-ray, history."]
+  ],
+  confirm:[
+    "Right upper quadrant ultrasound first: gallbladder wall 4 mm or thicker, fluid around the gallbladder, sonographic Murphy sign, stones, duct dilation.",
+    "HIDA scan if the ultrasound is unclear for cholecystitis.",
+    "Cholangitis: inflammation (fever, high white count or CRP) plus cholestasis (bilirubin 2 or more, abnormal ALP or GGT) plus a dilated duct or a cause on imaging (Tokyo 2018). MRCP if unclear.",
+    "Blood cultures if febrile."
+  ],
+  size:[
+    "Grade III (severe): organ dysfunction. Low blood pressure needing pressors, confusion, PaO2/FiO2 under 300, creatinine over 2, INR over 1.5, platelets under 100,000.",
+    "Grade II (moderate): no organ dysfunction but marked inflammation, for example a high white count, symptoms over 72 h, or high fever.",
+    "Grade I (mild): neither."
+  ],
+  dispo:[
+    "Admit. Surgery consult for cholecystitis: laparoscopic cholecystectomy early, ideally within 72 h and during the same stay.",
+    "Cholangitis: GI for ERCP. Urgent in severe disease, within 24–48 h otherwise.",
+    "Too sick for surgery: IR percutaneous cholecystostomy."
+  ],
+  forks:[
+    {k:"chol", q:"Cholangitis: fever with jaundice or a blocked bile duct?"},
+    {k:"severe", q:"Severe: organ dysfunction?"},
+    {k:"hc", q:"Healthcare-associated: recent hospital stay, biliary stent, or prior biliary procedure?"},
+    {k:"pcn", q:"Severe beta-lactam allergy?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"NPO at first, IV fluids, pain control (NSAIDs or opioids)."},
+      {text:"Blood cultures if febrile, then antibiotics promptly."},
+      {text:"Source control is the main treatment: cholecystectomy or ERCP."} ]},
+    {if:{severe:false, hc:false, pcn:false}, label:"Mild to moderate, community-acquired", items:[
+      {text:"Ceftriaxone 2 g IV daily plus metronidazole 500 mg IV or PO every 8 h"},
+      {text:"Ampicillin-sulbactam 3 g IV every 6 h, if local E. coli resistance is low", or:"or"} ]},
+    {if:{severe:true, pcn:false}, label:"Severe", items:[
+      {text:"Piperacillin-tazobactam 4.5 g IV every 6 h"},
+      {text:"Cefepime 2 g IV every 8 h plus metronidazole 500 mg every 8 h", or:"or"} ]},
+    {if:{severe:false, hc:true, pcn:false}, label:"Healthcare-associated", items:[
+      {text:"Piperacillin-tazobactam 4.5 g IV every 6 h"} ]},
+    {if:{hc:true}, label:"Healthcare-associated: add", items:[
+      {text:"Vancomycin IV for enterococcus and MRSA (Tokyo 2018)."} ]},
+    {if:{pcn:true}, label:"Severe beta-lactam allergy", items:[
+      {text:"Ciprofloxacin 400 mg IV every 12 h or levofloxacin 750 mg IV daily, plus metronidazole 500 mg every 8 h"},
+      {text:"Aztreonam 2 g IV every 8 h plus metronidazole, if severe or fluoroquinolone resistance is likely", or:"or"} ]}
+  ],
+  other:["CBC, CMP, lipase, INR, lactate if ill.",
+    "Hold anticoagulants before ERCP or surgery as advised by the proceduralist.",
+    "Gallstone pancreatitis or cholangitis: plan cholecystectomy during the same admission when possible."],
+  expect:["Pain and fever improve within 24–72 h after source control.",
+    "Bilirubin and ALP fall after ERCP."],
+  notImproving:["Check source control: failed drainage, retained stone, blocked stent.",
+    "CT for abscess, gangrene, or perforation of the gallbladder.",
+    "Adjust antibiotics to blood or bile cultures."],
+  deescalate:["Narrow to culture results.",
+    "Cholangitis after drainage: 4–7 days of antibiotics in total (Tokyo 2018).",
+    "Uncomplicated cholecystitis: stop antibiotics within 24 h after cholecystectomy."],
+  watch:["Septic shock, perforation, abscess",
+    "Post-ERCP pancreatitis or bleeding",
+    "Recurrent pain or jaundice"],
+  stop:["Eating, pain controlled, fever gone, source controlled.",
+    "Cholecystectomy done, or scheduled soon if it couldn't be done during the stay."],
+  pearls:["Only about a quarter to a half of patients with cholangitis have all three parts of Charcot triad.",
+    "Delayed ERCP in severe cholangitis raises mortality.",
+    "Acalculous cholecystitis occurs in ICU patients without stones."],
+  oneliner:"[age]-year-old [sex] with [grade] acute [cholangitis/cholecystitis] from [cause], [source control plan].",
+  tags:{chol:"cholangitis", severe:"severe (grade III)", hc:"healthcare-associated", pcn:"severe beta-lactam allergy"},
+  src:[["Tokyo Guidelines 2018: cholecystitis (Yokoe, J Hepatobiliary Pancreat Sci)","https://doi.org/10.1002/jhbp.515"],
+    ["Tokyo Guidelines 2018: cholangitis (Kiriyama)","https://doi.org/10.1002/jhbp.512"],
+    ["Tokyo Guidelines 2018: antimicrobial therapy (Gomi)","https://doi.org/10.1002/jhbp.518"],
+    ["IDSA/SIS 2010 intra-abdominal infection guideline (Solomkin, CID)","https://doi.org/10.1086/649554"]] },
+
+hit:{ name:"Thrombocytopenia and HIT", short:"HIT", area:"Blood & clots",
+  suspect:["Platelets fall by more than 50% 5–10 days after starting heparin, or within 24 h if heparin was given in the past 30–100 days.",
+    "New clot, skin necrosis at an injection site, or a sudden reaction after an IV heparin bolus.",
+    "Most low platelets in the hospital are not HIT (sepsis, DIC, drugs, dilution). Use the 4Ts score before testing."],
+  mimics:[
+    ["Pseudothrombocytopenia","Clumping on the smear. Repeat in a citrate tube."],
+    ["Sepsis or DIC","High INR, low fibrinogen, high D-dimer."],
+    ["Drug-induced","Vancomycin, piperacillin-tazobactam, linezolid, TMP-SMX, quinine, GP IIb/IIIa inhibitors."],
+    ["TTP or HUS","Schistocytes, hemolysis, kidney injury, confusion. An emergency."],
+    ["Liver disease, dilution after surgery, ITP","History and smear."]
+  ],
+  confirm:[
+    "4Ts score: 0–3 is low probability. HIT is very unlikely, so don't test.",
+    "4–8: send the anti-PF4/heparin immunoassay. If positive, confirm with a functional assay (serotonin release assay).",
+    "Peripheral smear for clumping and schistocytes. PT/INR, fibrinogen, D-dimer."
+  ],
+  size:[
+    "In HIT, platelets usually fall to 20,000–150,000. Counts under 20,000 suggest another cause.",
+    "Any new thrombosis means HIT with thrombosis (HITT)."
+  ],
+  dispo:[
+    "Hematology consult for suspected HIT.",
+    "Stays inpatient while on IV argatroban or bivalirudin."
+  ],
+  forks:[
+    {k:"hit", q:"4Ts score 4 or more?"},
+    {k:"thromb", q:"New thrombosis?"},
+    {k:"liver", q:"Liver dysfunction or critically ill?"},
+    {k:"stable", q:"Stable, eating, CrCl 30 or more (oral option)?"}
+  ],
+  orders:[
+    {if:{}, label:"Any low platelets", items:[
+      {text:"Repeat CBC with a smear. Citrate tube if clumping."},
+      {text:"Review every drug. Stop likely culprits."},
+      {text:"PT/INR, fibrinogen, D-dimer. Hemolysis labs if also anemic."} ]},
+    {if:{hit:true}, label:"Suspected HIT (4Ts 4 or more)", items:[
+      {text:"Stop all heparin, including flushes, heparin-coated lines, and LMWH."},
+      {text:"Start a non-heparin anticoagulant at a treatment dose, even without a clot (ASH 2018)."},
+      {text:"Argatroban 2 mcg/kg/min IV (0.5–1.2 mcg/kg/min if liver dysfunction or critically ill). Target aPTT 1.5–3 times baseline.", if:{stable:false}},
+      {text:"Bivalirudin IV, dosed for kidney function, is an alternative.", or:"or", if:{stable:false}},
+      {text:"Fondaparinux 7.5 mg SC daily (5 mg if under 50 kg, 10 mg if over 100 kg)", if:{stable:true}},
+      {text:"Rivaroxaban 15 mg twice daily for 3 weeks, then 20 mg daily", or:"or", if:{stable:true}},
+      {text:"Apixaban 10 mg twice daily for 7 days, then 5 mg twice daily", or:"or", if:{stable:true}},
+      {text:"Duplex ultrasound of both legs to look for silent DVT."} ]},
+    {if:{hit:true}, label:"Avoid", items:[
+      {text:"No platelet transfusion unless bleeding or a high-risk procedure."},
+      {text:"Don't start warfarin until platelets are 150,000 or more. Overlap with the parenteral drug for at least 5 days. If warfarin was already started, give vitamin K."} ]}
+  ],
+  other:["Daily CBC.",
+    "Add 'HIT: avoid heparin' to the allergy list once confirmed.",
+    "Argatroban raises the INR. Transition to warfarin with pharmacy guidance."],
+  expect:["Platelets recover within about 4–7 days after stopping heparin."],
+  notImproving:["Platelets not recovering: reconsider sepsis, DIC, other drugs, or TTP.",
+    "Check the serotonin release assay result."],
+  deescalate:["Negative immunoassay with a low to intermediate score: HIT is ruled out. Heparin can be restarted if needed.",
+    "Confirmed HIT: anticoagulate for 4–6 weeks without a clot, 3 months with a clot."],
+  watch:["New arterial or venous clot, limb ischemia",
+    "Bleeding on argatroban or bivalirudin"],
+  stop:["Platelets recovered, on an oral anticoagulant, allergy list updated, follow-up arranged."],
+  pearls:["Don't send the HIT test with a low 4Ts score: false positives lead to harmful treatment.",
+    "HIT causes clots, not bleeding.",
+    "Heparin can sometimes be reused briefly for cardiac surgery once antibodies are gone, with hematology input."],
+  oneliner:"[age]-year-old [sex] with thrombocytopenia (nadir [x]) [days] days after heparin, 4Ts [score], [with/without] thrombosis.",
+  tags:{hit:"4Ts 4 or more", thromb:"new thrombosis", liver:"liver dysfunction", stable:"stable for oral anticoagulant"},
+  src:[["ASH 2018 HIT guideline (Cuker, Blood Advances)","https://doi.org/10.1182/bloodadvances.2018024489"]] },
+
+hyperna:{ name:"Hypernatremia", short:"hypernatremia", area:"Metabolic",
+  suspect:["Sodium over 145 on labs, usually in someone who can't drink freely: older, dementia, intubated, NPO, or confused.",
+    "Lethargy, confusion, irritability, weakness, seizures.",
+    "Lots of dilute urine: think diabetes insipidus (lithium, after neurosurgery, head trauma)."],
+  mimics:[
+    ["Sodium load","Hypertonic saline, sodium bicarbonate, or salty tube feeds."],
+    ["Osmotic diuresis","High glucose, high-protein tube feeds (urea), or mannitol."],
+    ["Lab error","Repeat if it doesn't fit."]
+  ],
+  confirm:[
+    "Urine osmolality: over 600 means the kidneys are concentrating well, so the problem is losses elsewhere or low intake.",
+    "Under 300 with high urine output: diabetes insipidus. 300–600: partial DI or osmotic diuresis.",
+    "Assess volume status. Check glucose.",
+    "Free water deficit = total body water × (Na ÷ 140 − 1). Total body water is about 0.6 × weight in kg (0.5 in women and older adults)."
+  ],
+  size:[
+    "Acute (under 48 h) or chronic (over 48 h or unknown).",
+    "Severe: 160 or higher, or with neurologic symptoms."
+  ],
+  dispo:[
+    "Floor for most.",
+    "ICU if sodium is 160 or higher with neurologic symptoms, or if very frequent checks are needed."
+  ],
+  forks:[
+    {k:"hypov", q:"Low volume: dry, orthostatic, rising BUN?"},
+    {k:"acute", q:"Known acute onset (under 48 h)?"},
+    {k:"di", q:"Dilute urine (osm under 300) with high output?"},
+    {k:"central", q:"Central DI: head trauma, neurosurgery, or pituitary disease?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Replace the free water deficit plus ongoing losses. Use enteral water when possible (for example 200–250 mL every 4–6 h by tube), otherwise D5W IV."},
+      {text:"Chronic: aim to lower sodium by about 10 mmol/L in 24 h (traditional target). Acute: can correct faster, about 1 mmol/L per hour.", if:{acute:false}},
+      {text:"Known acute onset: can lower about 1 mmol/L per hour.", if:{acute:true}},
+      {text:"Check sodium every 4–6 h at first."} ]},
+    {if:{hypov:true}, label:"Low volume", items:[
+      {text:"Isotonic saline first to restore circulation, then switch to hypotonic fluid."} ]},
+    {if:{di:true, central:true}, label:"Central DI", items:[
+      {text:"Desmopressin 1–2 mcg IV or SC, then adjust to urine output and sodium. Check sodium closely."} ]},
+    {if:{di:true, central:false}, label:"Nephrogenic DI", items:[
+      {text:"Stop the cause if possible (lithium, hypercalcemia, hypokalemia)."},
+      {text:"Thiazide diuretic and a low-salt diet. Amiloride for lithium-induced DI."} ]}
+  ],
+  other:["Strict intake and output, daily weights.",
+    "Free water flushes for tube-fed patients.",
+    "Watch glucose on D5W."],
+  expect:["Sodium falls steadily toward target. Mental status improves over 1–2 days."],
+  notImproving:["Count all ongoing losses: diarrhea, NG output, high urine output, osmotic diuresis from glucose or urea.",
+    "Recheck urine osmolality and output."],
+  deescalate:["Switch to oral water once the patient can drink.",
+    "Stop D5W when sodium is 145 or lower."],
+  watch:["Too-fast correction in chronic cases",
+    "High glucose on D5W",
+    "Volume overload"],
+  stop:["Sodium normal or near normal, drinking with free access to water, cause addressed."],
+  pearls:["Hypernatremia is a water problem, not a salt problem.",
+    "In the hospital it is mostly iatrogenic: not enough free water.",
+    "Lithium is the most common cause of nephrogenic DI.",
+    "A 2019 cohort found faster correction was not harmful in adults (Chauhan, CJASN), but standard practice is still gradual for chronic cases."],
+  oneliner:"[age]-year-old [sex] with [acute/chronic] hypernatremia (Na [x]) from [cause], free water deficit [x] L.",
+  tags:{hypov:"hypovolemic", acute:"acute onset", di:"diabetes insipidus", central:"central DI"},
+  src:[["Adrogué and Madias, Hypernatremia (NEJM 2000)","https://www.nejm.org/doi/full/10.1056/NEJM200005183422006"],
+    ["Chauhan 2019, correction rate in critically ill adults (CJASN)","https://doi.org/10.2215/CJN.10640918"]] },
+
+oud:{ name:"Opioid withdrawal and OUD in the hospital", short:"opioid withdrawal", area:"Other",
+  suspect:["Known or suspected opioid use with the last use 8–24 h ago (up to 36 h or more for methadone).",
+    "Yawning, runny nose, tearing, big pupils, goosebumps, sweating, cramps, diarrhea, vomiting, anxiety, restlessness.",
+    "Ask everyone with injection-related infections (endocarditis, abscess, osteomyelitis). Untreated withdrawal is a common reason patients leave against advice."],
+  mimics:[
+    ["Alcohol or benzodiazepine withdrawal","Tremor, seizures, high blood pressure. Can occur together."],
+    ["Stimulant intoxication","Agitation, high blood pressure, no yawning or runny nose."],
+    ["Sepsis or gastroenteritis","Fever and an infectious source."],
+    ["Serotonin syndrome","Clonus, hyperreflexia, a serotonergic drug."]
+  ],
+  confirm:[
+    "COWS score: 5–12 mild, 13–24 moderate, 25–36 moderately severe, over 36 severe.",
+    "Urine drug screen plus a fentanyl test. Standard opiate screens miss fentanyl.",
+    "DSM-5 criteria for opioid use disorder. Check the state prescription monitoring program."
+  ],
+  size:["Severity by COWS."],
+  dispo:[
+    "Treat withdrawal so the patient can stay for the main reason they were admitted.",
+    "Addiction medicine consult if available."
+  ],
+  forks:[
+    {k:"ready", q:"COWS 8 or more (ready for buprenorphine)?"},
+    {k:"fent", q:"Fentanyl use (risk of precipitated withdrawal)?"},
+    {k:"home", q:"Already on methadone or buprenorphine at home?"},
+    {k:"pain", q:"Acute pain needing opioids?"},
+    {k:"preg", q:"Pregnant?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Offer medication for opioid use disorder (buprenorphine or methadone). Both lower mortality."},
+      {text:"Naloxone kit and overdose education before discharge."} ]},
+    {if:{home:true}, label:"Already on treatment", items:[
+      {text:"Verify the home dose with the clinic or prescription monitoring program and continue it. Don't stop it for surgery or pain."} ]},
+    {if:{home:false, ready:true}, label:"Buprenorphine start", items:[
+      {text:"Buprenorphine 2–4 mg SL, then 4 mg every 1–2 h as needed, up to 16 mg on day 1. Many hospital protocols allow up to 24–32 mg."},
+      {text:"Precipitated withdrawal: give more buprenorphine, not less.", if:{fent:true}},
+      {text:"Recent fentanyl use: a low-dose (micro) start or a high-dose start lowers the risk of precipitated withdrawal.", if:{fent:true}} ]},
+    {if:{home:false}, label:"Methadone (alternative)", items:[
+      {text:"Methadone 10–20 mg PO, then 5 mg every 3–4 h as needed. Usual maximum 30–40 mg on day 1."},
+      {text:"ECG for QTc. Increase slowly. Overdose risk peaks on days 3–5 as levels build up."} ]},
+    {if:{}, label:"Symptom relief", items:[
+      {text:"Clonidine 0.1 mg PO every 6 h as needed (hold if SBP under 90)."},
+      {text:"Ondansetron for nausea, loperamide for diarrhea, dicyclomine for cramps, hydroxyzine for anxiety, acetaminophen or NSAIDs for aches."} ]},
+    {if:{pain:true}, label:"Acute pain", items:[
+      {text:"Continue buprenorphine (split into doses every 6–8 h) and add full agonist opioids if needed, plus non-opioid analgesia."} ]},
+    {if:{preg:true}, label:"Pregnancy", items:[
+      {text:"Buprenorphine or methadone. Don't detox during pregnancy. Involve obstetrics."} ]}
+  ],
+  other:["HIV, hepatitis B and C testing. Hepatitis A and B vaccines.",
+    "Pregnancy test in people who can become pregnant.",
+    "Avoid combining with benzodiazepines or gabapentinoids when possible."],
+  expect:["COWS falls within hours of enough buprenorphine.",
+    "Cravings controlled once the day 2–3 dose is found."],
+  notImproving:["Precipitated withdrawal: more buprenorphine (8–16 mg), or a short course of full agonists.",
+    "Methadone takes days to reach steady state. Don't increase quickly."],
+  deescalate:["Don't taper buprenorphine or methadone in the hospital. Continue at discharge."],
+  watch:["Sedation and slow breathing, especially methadone with benzodiazepines",
+    "QTc on methadone",
+    "Leaving against medical advice"],
+  stop:["Buprenorphine prescription to cover until the first clinic visit, or a warm handoff to an opioid treatment program for methadone.",
+    "Naloxone, fentanyl test strips, syringe services information."],
+  pearls:["The X-waiver was eliminated in December 2022. Any clinician whose DEA registration covers Schedule III can prescribe buprenorphine where state law allows.",
+    "Hospitals can give methadone to treat withdrawal in a patient admitted for another condition.",
+    "Patients leaving untreated have a very high overdose risk after discharge."],
+  oneliner:"[age]-year-old [sex] with opioid use disorder ([substance], last use [time]) in withdrawal (COWS [x]), started on [buprenorphine/methadone].",
+  tags:{ready:"COWS 8 or more", fent:"fentanyl use", home:"on home MOUD", pain:"acute pain", preg:"pregnant"},
+  src:[["ASAM National Practice Guideline 2020","https://www.asam.org/quality-care/clinical-guidelines/national-practice-guideline"],
+    ["SAMHSA TIP 63: Medications for opioid use disorder","https://store.samhsa.gov/product/tip-63-medications-opioid-use-disorder/pep21-02-01-002"],
+    ["SAMHSA: waiver elimination (MAT Act)","https://www.samhsa.gov/substance-use/treatment/resources/mat-act"]] },
+
+pericarditis:{ name:"Acute pericarditis", short:"pericarditis", area:"Cardiac & pulmonary",
+  suspect:["Sharp, pleuritic chest pain that is better sitting forward and worse lying flat.",
+    "A pericardial friction rub.",
+    "Widespread ST elevation with PR depression on the ECG.",
+    "Causes: recent viral illness, after a heart attack or cardiac surgery, autoimmune disease, cancer, kidney failure, tuberculosis."],
+  mimics:[
+    ["STEMI","ST elevation in one territory, reciprocal depression, wall motion abnormality."],
+    ["Myocarditis","Troponin elevation or reduced LV function (myopericarditis)."],
+    ["PE, aortic dissection, pneumonia or pleurisy","Oxygen, imaging, and history."]
+  ],
+  confirm:[
+    "2 of 4 (ESC 2015; ESC 2025 puts more weight on typical chest pain): typical chest pain, friction rub, new widespread ST elevation or PR depression, new or worse pericardial effusion.",
+    "Echo in everyone. ECG, troponin, CRP, CBC, chest X-ray."
+  ],
+  size:[
+    "High risk (ESC): fever over 38 °C, gradual onset, large effusion (over 20 mm) or tamponade, no response to NSAIDs after 1 week.",
+    "Other risk features: myopericarditis, immunosuppression, trauma, on oral anticoagulants."
+  ],
+  dispo:[
+    "Low risk: treat as an outpatient with follow-up in 1 week.",
+    "High risk: admit. Tamponade: urgent pericardiocentesis."
+  ],
+  forks:[
+    {k:"high", q:"High risk: fever, large effusion, tamponade, gradual onset, or failed NSAIDs?"},
+    {k:"myo", q:"Myopericarditis (troponin up)?"},
+    {k:"recur", q:"Recurrent episode?"},
+    {k:"nonsaid", q:"Can't take NSAIDs (CKD, GI bleed risk, anticoagulated)?"}
+  ],
+  orders:[
+    {if:{nonsaid:false}, label:"First line", items:[
+      {text:"Ibuprofen 600 mg PO every 8 h for 1–2 weeks, then taper, with a PPI"},
+      {text:"Aspirin 750–1000 mg PO every 8 h for 1–2 weeks, then taper (preferred after a heart attack)", or:"or"} ]},
+    {if:{}, label:"Plus colchicine", items:[
+      {text:"Colchicine 0.5 mg twice daily (0.5 mg once daily if under 70 kg) for at least 3 months. Adjust for kidney function.", if:{recur:false}},
+      {text:"Colchicine 0.5 mg twice daily (once daily if under 70 kg) for 6 months.", if:{recur:true}} ]},
+    {if:{nonsaid:true}, label:"NSAIDs not possible", items:[
+      {text:"Low-dose prednisone 0.2–0.5 mg/kg/day with a slow taper, plus colchicine. Steroids raise the recurrence risk, so they are not first line."} ]},
+    {if:{recur:true}, label:"Recurrent or refractory", items:[
+      {text:"NSAID plus colchicine for 6 months. Anakinra or rilonacept for refractory cases, via cardiology."} ]},
+    {if:{myo:true}, label:"Myopericarditis", items:[
+      {text:"Rest. Use lower NSAID doses. Cardiology input."} ]}
+  ],
+  other:["Avoid strenuous exercise until symptoms resolve and CRP is normal. Athletes: at least 3 months.",
+    "Check CRP to guide treatment length."],
+  expect:["Pain improves within days. CRP normalizes in 1–2 weeks."],
+  notImproving:["No response to NSAIDs after 1 week: look for a specific cause (tuberculosis, cancer, autoimmune disease).",
+    "Growing effusion: repeat echo."],
+  deescalate:["Taper the NSAID once symptoms are gone and CRP is normal. Taper one drug at a time."],
+  watch:["Tamponade: low blood pressure, raised JVP, pulsus paradoxus over 10 mmHg, muffled heart sounds",
+    "Recurrence (about 30% without colchicine)",
+    "Constriction later"],
+  stop:["Pain controlled, no high-risk features, follow-up with CRP in 1–2 weeks."],
+  pearls:["Colchicine halves recurrences (ICAP trial).",
+    "Avoid steroids first line: they increase recurrences.",
+    "Most cases in high-income countries are viral or idiopathic."],
+  oneliner:"[age]-year-old [sex] with acute [idiopathic/viral] pericarditis, [low/high] risk, [with/without] effusion.",
+  tags:{high:"high-risk features", myo:"myopericarditis", recur:"recurrent", nonsaid:"NSAIDs contraindicated"},
+  src:[["ESC 2025 myocarditis and pericarditis guidelines","https://doi.org/10.1093/eurheartj/ehaf192"],
+    ["ESC 2015 pericardial diseases guideline (Adler, EHJ)","https://doi.org/10.1093/eurheartj/ehv318"],
+    ["ICAP trial (Imazio, NEJM 2013)","https://www.nejm.org/doi/full/10.1056/NEJMoa1208536"]] }
+};
+
+/* New neurology problems */
+Object.assign(PROB5, {
+n_pd:{ name:"Parkinson's disease (clinic and hospital)", short:"Parkinson's", area:"Movement & cognition", neuro:true,
+  suspect:["Slowness (bradykinesia) plus a resting tremor or rigidity (MDS 2015). The tremor is usually one-sided at first, 4–6 per second, 'pill-rolling'.",
+    "Early clues: smaller handwriting, softer voice, less arm swing, shuffling, loss of smell, acting out dreams (REM sleep behavior disorder), constipation.",
+    "In the hospital: known Parkinson's with confusion, falls, stiffness, or missed doses."],
+  mimics:[
+    ["Drug-induced parkinsonism","Antipsychotics, metoclopramide, prochlorperazine. Usually symmetric."],
+    ["Essential tremor","Tremor with action or posture, both hands, head or voice, better with alcohol."],
+    ["Lewy body dementia","Dementia early, visual hallucinations, fluctuations."],
+    ["PSP or MSA","Early falls and limited vertical gaze (PSP), or early autonomic failure (MSA). Poor levodopa response."],
+    ["Normal pressure hydrocephalus or vascular parkinsonism","Gait problems more than tremor, mainly in the legs."]
+  ],
+  confirm:[
+    "Clinical diagnosis. A clear response to levodopa supports it.",
+    "DaTscan only if uncertain (it doesn't separate Parkinson's from atypical parkinsonism).",
+    "MRI if atypical features."
+  ],
+  size:[
+    "Stage and track motor fluctuations ('wearing off') and dyskinesias.",
+    "Non-motor problems: depression, psychosis, orthostatic hypotension, dementia, constipation, sleep."
+  ],
+  dispo:[
+    "Clinic, with neurology referral.",
+    "Admit for inability to take medicines by mouth, severe psychosis, or falls with injury.",
+    "Fever, rigidity, and high CK after stopping medicines (parkinsonism-hyperpyrexia syndrome) is an emergency."
+  ],
+  forks:[
+    {k:"hosp", q:"In the hospital?"},
+    {k:"npo", q:"Can't take pills by mouth?"},
+    {k:"psych", q:"Hallucinations or psychosis?"},
+    {k:"ortho", q:"Orthostatic hypotension?"},
+    {k:"new", q:"New diagnosis, starting treatment?"}
+  ],
+  orders:[
+    {if:{hosp:true}, label:"In the hospital", items:[
+      {text:"Give Parkinson's medicines on time, matching the home schedule. They are time-critical (within 30 minutes)."},
+      {text:"Never stop levodopa suddenly."},
+      {text:"Avoid dopamine blockers: haloperidol, metoclopramide, prochlorperazine, promethazine, droperidol. For nausea use ondansetron."} ]},
+    {if:{npo:true}, label:"Nothing by mouth", items:[
+      {text:"Carbidopa-levodopa immediate release can be crushed and given by NG tube."},
+      {text:"Rotigotine patch as a bridge. Ask neurology for the dose conversion."} ]},
+    {if:{psych:true}, label:"Hallucinations or psychosis", items:[
+      {text:"Look for triggers first: infection, constipation, urinary retention, anticholinergics, opioids."},
+      {text:"Reduce medicines in this order: anticholinergics, amantadine, MAO-B inhibitors, dopamine agonists, then levodopa last."},
+      {text:"Quetiapine 12.5–25 mg at night, or pimavanserin 34 mg daily. Clozapine works but needs blood monitoring."} ]},
+    {if:{ortho:true}, label:"Orthostatic hypotension", items:[
+      {text:"Stop or reduce blood pressure medicines. Fluids, salt, compression stockings, raise the head of the bed."},
+      {text:"Midodrine or droxidopa if needed."} ]},
+    {if:{new:true}, label:"Starting treatment", items:[
+      {text:"Carbidopa-levodopa 25/100 mg, half a tablet three times daily, increased to 1 tablet three times daily over 1–3 weeks. Most effective first choice (AAN 2021)."},
+      {text:"Dopamine agonist (pramipexole, ropinirole) in younger patients, with warning about impulse control problems.", or:"or"},
+      {text:"Exercise and physical therapy for everyone."} ]}
+  ],
+  other:["Swallow evaluation if coughing with meals.",
+    "Treat constipation, depression, and sleep problems.",
+    "Fall risk assessment, PT and OT."],
+  expect:["Movement returns to baseline within days of restarting the home schedule."],
+  notImproving:["Confusion: look for infection, constipation, urinary retention, and sedating or anticholinergic drugs.",
+    "Rigidity and fever after missed doses: restart levodopa and treat as parkinsonism-hyperpyrexia."],
+  deescalate:["Reduce add-on drugs before levodopa when side effects occur."],
+  watch:["Aspiration pneumonia, falls, delirium",
+    "Fever and rigidity after missed doses",
+    "Impulse control problems on dopamine agonists"],
+  stop:["Back on the home schedule, swallowing safely, PT and OT have seen the patient, home safety checked."],
+  pearls:["Haloperidol and metoclopramide are the most common harmful hospital orders in Parkinson's.",
+    "Protein can block levodopa absorption. Give it 30–60 minutes before meals if fluctuations occur.",
+    "Pimavanserin carries the antipsychotic boxed warning for older adults with dementia."],
+  oneliner:"[age]-year-old [sex] with Parkinson's disease on [regimen] admitted with [problem].",
+  tags:{hosp:"inpatient", npo:"NPO", psych:"psychosis", ortho:"orthostatic hypotension", new:"new diagnosis"},
+  src:[["MDS clinical diagnostic criteria (Postuma, Mov Disord 2015)","https://doi.org/10.1002/mds.26424"],
+    ["AAN 2021 dopaminergic therapy in early Parkinson's (Pringsheim, Neurology)","https://doi.org/10.1212/WNL.0000000000012868"],
+    ["Parkinson's Foundation: hospital safety","https://www.parkinson.org/living-with-parkinsons/management/hospital-safety"]] },
+
+n_dementia:{ name:"Cognitive impairment and dementia", short:"dementia", area:"Movement & cognition", neuro:true,
+  suspect:["The patient or family notices memory or thinking problems: trouble with money or medicines, getting lost, repeating questions, driving problems.",
+    "New delirium in the hospital often unmasks an underlying dementia.",
+    "USPSTF finds insufficient evidence to screen people without concerns, but evaluate whenever someone is worried."],
+  mimics:[
+    ["Delirium","Sudden onset, attention problems that come and go."],
+    ["Depression","Low mood, poor effort on testing, 'I don't know' answers."],
+    ["Medicines","Anticholinergics, benzodiazepines, opioids, sleep aids."],
+    ["Reversible causes","Hypothyroidism, B12 deficiency, sleep apnea, hearing or vision loss, alcohol."],
+    ["Normal pressure hydrocephalus","Gait problems, urinary incontinence, and memory loss."]
+  ],
+  confirm:[
+    "Brief test: MoCA (under 26 is abnormal) or Mini-Cog.",
+    "Daily function (managing money, medicines, transport) separates mild cognitive impairment (independent) from dementia.",
+    "Labs: B12, TSH, CBC, CMP. Syphilis and HIV if at risk.",
+    "Brain MRI (or CT) once. Amyloid PET, CSF, or blood biomarkers if anti-amyloid treatment is being considered."
+  ],
+  size:[
+    "Mild cognitive impairment, or mild, moderate, or severe dementia.",
+    "Type: Alzheimer's, vascular, Lewy body, frontotemporal, or mixed."
+  ],
+  dispo:[
+    "Clinic.",
+    "Memory clinic or neurology for onset under 65, fast decline over weeks to months, atypical features, or possible anti-amyloid treatment."
+  ],
+  forks:[
+    {k:"dem", q:"Dementia: needs help with daily activities?"},
+    {k:"lewy", q:"Lewy body features: hallucinations, parkinsonism, or fluctuations?"},
+    {k:"behav", q:"Agitation, aggression, or psychosis?"},
+    {k:"amyloid", q:"Early Alzheimer's: possible anti-amyloid candidate?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Stop or taper anticholinergics and sedatives."},
+      {text:"Treat hearing and vision loss. Exercise, blood pressure control, social activity."},
+      {text:"Safety: driving, firearms, finances, wandering, home hazards."},
+      {text:"Advance care planning, and support for caregivers."} ]},
+    {if:{dem:true}, label:"Dementia medicines", items:[
+      {text:"Donepezil 5 mg at night for 4–6 weeks, then 10 mg (Alzheimer's, Lewy body, mixed)."},
+      {text:"Rivastigmine patch 4.6 mg/24 h, increased to 9.5 mg/24 h after 4 weeks", or:"or"},
+      {text:"Moderate to severe: add memantine 5 mg daily, increased weekly to 10 mg twice daily."} ]},
+    {if:{behav:true}, label:"Agitation or psychosis", items:[
+      {text:"Look for pain, infection, constipation, urinary retention, poor sleep, and environmental triggers first."},
+      {text:"Non-drug approaches first. Antipsychotics only if severe or dangerous, at the lowest dose, with regular attempts to stop (boxed warning for mortality)."},
+      {text:"Brexpiprazole is FDA-approved for agitation in Alzheimer's dementia."} ]},
+    {if:{lewy:true}, label:"Lewy body dementia", items:[
+      {text:"Avoid haloperidol and other typical antipsychotics: severe sensitivity reactions."},
+      {text:"Rivastigmine or donepezil help cognition and hallucinations. Low-dose quetiapine or pimavanserin if needed."} ]},
+    {if:{amyloid:true}, label:"Anti-amyloid therapy", items:[
+      {text:"Lecanemab or donanemab for mild cognitive impairment or mild Alzheimer's with confirmed amyloid. Refer to a specialist center: needs APOE testing and MRI monitoring for brain swelling or bleeding (ARIA)."} ]}
+  ],
+  other:["Depression screen (PHQ-9).",
+    "Check for sleep apnea if snoring or daytime sleepiness.",
+    "Elder abuse and caregiver strain screening."],
+  expect:["Cholinesterase inhibitors give a modest benefit. Reassess at 3–6 months."],
+  notImproving:["Sudden decline: look for delirium, stroke, depression, or a new medicine.",
+    "Rapid decline over weeks: think prion disease, autoimmune encephalitis, or a tumor."],
+  deescalate:["Consider stopping cholinesterase inhibitors in advanced dementia if no benefit or side effects."],
+  watch:["Slow heart rate and fainting on donepezil",
+    "Weight loss, falls",
+    "Caregiver burnout"],
+  stop:["Refer if under 65, rapid decline, atypical features, unclear diagnosis, or anti-amyloid candidate."],
+  pearls:["Mild cognitive impairment means memory problems with independent daily function.",
+    "Hypoactive delirium is often mistaken for dementia getting worse.",
+    "Don't treat with B12 or thyroid hormone unless levels are actually abnormal."],
+  oneliner:"[age]-year-old [sex] with [MCI/mild/moderate/severe] cognitive impairment, likely [type], MoCA [x].",
+  tags:{dem:"dementia", lewy:"Lewy body features", behav:"behavioral symptoms", amyloid:"anti-amyloid candidate"},
+  src:[["AAN 2018 mild cognitive impairment guideline (Petersen, Neurology)","https://doi.org/10.1212/WNL.0000000000004826"],
+    ["USPSTF 2020: cognitive impairment screening","https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cognitive-impairment-in-older-adults-screening"],
+    ["Lecanemab appropriate use (Cummings, J Prev Alz Dis 2023)","https://doi.org/10.14283/jpad.2023.30"]] },
+
+n_neuropathy:{ name:"Peripheral neuropathy", short:"neuropathy", area:"Neuromuscular & MS", neuro:true,
+  suspect:["Numbness, tingling, or burning in both feet that slowly moves up (stocking-glove), with weak ankle reflexes, less vibration sense, or poor balance.",
+    "Common causes: diabetes (most common), alcohol, B12 deficiency (including from metformin), chemotherapy, hypothyroidism, CKD, HIV.",
+    "Check the feet of everyone with diabetes yearly: monofilament plus vibration or pinprick."],
+  mimics:[
+    ["Lumbar radiculopathy or spinal stenosis","Back pain, one-sided, dermatomal, worse with walking."],
+    ["Myelopathy","Brisk reflexes, a sensory level, bladder symptoms."],
+    ["Guillain-Barré syndrome","Fast-rising weakness over days. An emergency."],
+    ["Mononeuropathy","One nerve only, such as carpal tunnel."],
+    ["Vascular claudication","Calf pain with walking, relieved by rest. Weak pulses."]
+  ],
+  confirm:[
+    "First labs: fasting glucose or A1c (with a 2-hour glucose test if normal), B12 (with methylmalonic acid if borderline), and serum protein electrophoresis with immunofixation (AAN 2009).",
+    "TSH and CMP.",
+    "EMG and nerve conduction studies if atypical: asymmetric, mainly weakness, fast progression, or not starting in the feet."
+  ],
+  size:[
+    "Typical: slow, symmetric, sensory, starting in the feet.",
+    "Atypical: asymmetric, motor, rapid, or proximal. Refer."
+  ],
+  dispo:[
+    "Clinic.",
+    "Urgent neurology for fast progression, weakness, breathing problems, or autonomic symptoms."
+  ],
+  forks:[
+    {k:"dm", q:"Diabetes?"},
+    {k:"pain", q:"Painful, needs medicine?"},
+    {k:"atyp", q:"Atypical: asymmetric, motor, rapid, or proximal?"},
+    {k:"ckd", q:"CKD (adjust gabapentinoids)?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Treat the cause: glucose control, stop alcohol, B12 1000 mcg PO daily (or IM) if low."},
+      {text:"Daily foot checks and proper footwear. Fall prevention and PT for balance."} ]},
+    {if:{dm:true}, label:"Diabetes", items:[
+      {text:"Podiatry if loss of protective sensation, deformity, or prior ulcer."} ]},
+    {if:{pain:true}, label:"Painful neuropathy (any first-line drug)", items:[
+      {text:"Duloxetine 30 mg daily for 1 week, then 60 mg daily"},
+      {text:"Pregabalin 75 mg twice daily, increased to 150 mg twice daily (adjust for kidney function)", or:"or"},
+      {text:"Gabapentin 300 mg at night, increased over weeks to 900–3600 mg/day in 3 doses (adjust for kidney function)", or:"or"},
+      {text:"Amitriptyline or nortriptyline 10–25 mg at night (avoid in older adults and heart disease)", or:"or"},
+      {text:"Topical capsaicin 8% patch or lidocaine for focal pain. Avoid opioids, including tramadol."} ]},
+    {if:{atyp:true}, label:"Atypical", items:[
+      {text:"EMG and nerve conduction studies, and neurology referral."} ]}
+  ],
+  other:["A1c, B12, SPEP with immunofixation, TSH, CMP.",
+    "Ask about alcohol, chemotherapy, toxins, and family history."],
+  expect:["A 30–50% reduction in pain is a good response. Give each drug 4–6 weeks at a target dose.",
+    "Numbness rarely reverses. Pain often improves."],
+  notImproving:["Switch class or combine (for example duloxetine plus pregabalin, OPTION-DM trial).",
+    "Reconsider the diagnosis and get nerve studies."],
+  deescalate:["Taper gabapentinoids if they don't help."],
+  watch:["Foot ulcers, falls",
+    "Sedation or misuse of gabapentinoids"],
+  stop:["Refer to neurology if atypical, rapidly progressive, mainly weakness, or no cause found and getting worse."],
+  pearls:["SPEP with immunofixation is one of the highest-yield tests (AAN 2009).",
+    "Long-term metformin causes B12 deficiency. Check B12.",
+    "Duloxetine, pregabalin, gabapentin, and TCAs work about equally well."],
+  oneliner:"[age]-year-old [sex] with [typical/atypical] distal symmetric polyneuropathy, likely from [cause], [painful/painless].",
+  tags:{dm:"diabetes", pain:"painful", atyp:"atypical features", ckd:"CKD"},
+  src:[["AAN 2009 polyneuropathy lab evaluation (England, Neurology)","https://doi.org/10.1212/01.wnl.0000336370.51010.a1"],
+    ["AAN 2022 painful diabetic neuropathy (Price, Neurology)","https://doi.org/10.1212/WNL.0000000000013038"],
+    ["OPTION-DM trial (Tesfaye, Lancet 2022)","https://doi.org/10.1016/S0140-6736(22)01472-6"]] },
+
+n_concussion:{ name:"Concussion / mild traumatic brain injury", short:"concussion", area:"Headache & other", neuro:true,
+  suspect:["A blow to the head or a jolt to the body, followed by headache, confusion, memory gaps, dizziness, nausea, feeling 'foggy', sensitivity to light or noise, or sleep or mood changes.",
+    "Loss of consciousness is not required.",
+    "Common in sports, falls in older adults, car crashes, and assaults."],
+  mimics:[
+    ["Brain bleed","Worsening headache, repeated vomiting, getting drowsier, focal weakness, on anticoagulants."],
+    ["Neck injury","Neck pain or tenderness. Clear the cervical spine."],
+    ["Migraine, intoxication, post-traumatic stress","History and timeline."]
+  ],
+  confirm:[
+    "Clinical diagnosis.",
+    "CT head by the Canadian CT Head Rule (GCS 13–15 with loss of consciousness, amnesia, or confusion): GCS under 15 at 2 h, suspected open or depressed skull fracture, signs of basal skull fracture, 2 or more vomiting episodes, age 65 or older, amnesia over 30 minutes before the impact, or a dangerous mechanism.",
+    "Children: PECARN rules. On anticoagulants: low threshold for CT.",
+    "Sports: SCAT6 (age 13 and older) or Child SCAT6."
+  ],
+  size:[
+    "GCS 13–15: mild TBI.",
+    "Symptoms beyond 4 weeks: persistent post-concussive symptoms."
+  ],
+  dispo:[
+    "Home with a responsible adult if CT is not needed or is normal and GCS is 15.",
+    "Observe or admit for an abnormal CT, intoxication, or ongoing symptoms on anticoagulants.",
+    "Neurosurgery for a bleed."
+  ],
+  forks:[
+    {k:"ct", q:"Meets CT criteria (Canadian CT Head Rule or PECARN)?"},
+    {k:"anticoag", q:"On an anticoagulant or antiplatelet?"},
+    {k:"sport", q:"Athlete wanting to return to play?"},
+    {k:"persist", q:"Symptoms beyond 4 weeks?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Relative rest for 24–48 h, then a gradual return to activity. Light aerobic exercise early speeds recovery."},
+      {text:"Limit screens for the first 48 h. Long periods of rest in the dark are not helpful."},
+      {text:"Acetaminophen for headache. Avoid alcohol."},
+      {text:"Step-by-step return to school or work."},
+      {text:"Return now for: worsening headache, repeated vomiting, seizure, getting drowsier, weakness, slurred speech, confusion."} ]},
+    {if:{ct:true}, label:"Imaging", items:[
+      {text:"Non-contrast CT head."} ]},
+    {if:{anticoag:true}, label:"On blood thinners", items:[
+      {text:"CT head even with mild symptoms. Some centers repeat the CT or observe for delayed bleeding."} ]},
+    {if:{sport:true}, label:"Return to sport", items:[
+      {text:"No return on the same day."},
+      {text:"Finish return to learning first. Then a 6-step graded return to sport, with at least 24 h per step, once symptom-free at rest (Amsterdam 2022)."},
+      {text:"Written medical clearance before full contact."} ]},
+    {if:{persist:true}, label:"Persistent symptoms", items:[
+      {text:"Sub-symptom aerobic exercise program, vestibular and eye-movement therapy, treat headaches (often migraine-like), sleep, and mood. Consider CBT."} ]}
+  ],
+  other:["Check for neck injury.",
+    "Older adults: look for why they fell."],
+  expect:["Most adults recover within 2 weeks, most children within 4 weeks."],
+  notImproving:["Look for migraine, neck-related headache, vestibular problems, depression or anxiety, poor sleep, or medication-overuse headache."],
+  deescalate:["Increase activity as symptoms allow."],
+  watch:["Delayed bleeding in older adults on anticoagulants",
+    "Second impact syndrome in young athletes",
+    "Repeated concussions"],
+  stop:["Symptom-free at rest and with exertion before full contact sport, with written clearance."],
+  pearls:["Early light exercise helps more than strict rest.",
+    "Normal CT does not rule out concussion.",
+    "Most US states require written clearance for youth athletes."],
+  oneliner:"[age]-year-old [sex] with concussion after [mechanism], GCS [x], CT [result].",
+  tags:{ct:"meets CT criteria", anticoag:"on anticoagulation", sport:"athlete", persist:"persistent symptoms"},
+  src:[["Amsterdam 2022 sport concussion consensus (Patricios, BJSM 2023)","https://bjsm.bmj.com/content/57/11/695"],
+    ["Canadian CT Head Rule (Stiell, Lancet 2001)","https://doi.org/10.1016/S0140-6736(00)04561-X"],
+    ["CDC pediatric mild TBI guideline (Lumba-Brown, JAMA Pediatr 2018)","https://doi.org/10.1001/jamapediatrics.2018.2853"]] },
+
+n_fnd:{ name:"Functional neurological disorder", short:"FND", area:"Headache & other", neuro:true,
+  suspect:["Neurologic symptoms (weakness, tremor, walking problems, seizure-like episodes, numbness) with positive signs that are inconsistent with structural disease.",
+    "Often starts after a physical trigger: injury, illness, a panic attack.",
+    "One of the most common reasons for neurology referral. Diagnose it by positive signs, not only by ruling everything else out."],
+  mimics:[
+    ["MS, stroke, epilepsy, movement disorders, myasthenia","FND can occur alongside them. About 10–20% of people with functional seizures also have epilepsy."],
+    ["Factitious disorder or malingering","Symptoms are produced on purpose. Rare."]
+  ],
+  confirm:[
+    "Weakness: Hoover sign, hip abductor sign, give-way weakness.",
+    "Tremor: changes frequency to match a tapped rhythm (entrainment), stops when distracted.",
+    "Functional seizures: long episodes, eyes closed, side-to-side head movements, out-of-phase limb movements, remembering the episode. Video-EEG confirms.",
+    "Get appropriate tests, then stop repeating them."
+  ],
+  size:[
+    "Types: functional seizures, motor (weakness, tremor, dystonia, gait), sensory, cognitive, persistent dizziness (PPPD)."
+  ],
+  dispo:[
+    "Outpatient neurology.",
+    "Admit for video-EEG or when unsafe at home.",
+    "Avoid repeated ED intubations for known functional seizures."
+  ],
+  forks:[
+    {k:"seiz", q:"Functional seizures?"},
+    {k:"motor", q:"Functional weakness, tremor, or gait problem?"},
+    {k:"psych", q:"Depression, anxiety, or trauma history?"},
+    {k:"epi", q:"Also has epilepsy?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Explain the diagnosis clearly: a real and common problem with how the brain is working, not damage, and it can improve. Show the patient their positive signs."},
+      {text:"Point to good information, such as neurosymptoms.org."},
+      {text:"Avoid unnecessary tests, procedures, and medicines."} ]},
+    {if:{seiz:true}, label:"Functional seizures", items:[
+      {text:"Psychotherapy (CBT-informed) is the main treatment."},
+      {text:"Taper antiseizure medicines if video-EEG shows no epilepsy.", if:{epi:false}},
+      {text:"Seizure plan for family: stay calm, protect from injury, don't restrain, no ambulance unless injured or very prolonged."} ]},
+    {if:{motor:true}, label:"Motor symptoms", items:[
+      {text:"Physiotherapy with an FND-informed approach (for example Physio4FMD), plus OT."} ]},
+    {if:{psych:true}, label:"Comorbid conditions", items:[
+      {text:"Treat depression, anxiety, PTSD, pain, and sleep problems."} ]}
+  ],
+  other:["Check driving rules for seizure-like episodes in your state."],
+  expect:["Improvement over months. Outcomes are better when the diagnosis is explained early and accepted."],
+  notImproving:["Revisit the explanation, check for untreated depression or anxiety, and refer to a specialist FND service."],
+  deescalate:["Stop unnecessary antiseizure drugs, mobility aids, and opioids where possible."],
+  watch:["Harm from treatment: intubation, unneeded antiseizure drugs, surgery",
+    "Suicide risk with comorbid depression"],
+  stop:["Clear follow-up plan and referral to FND-informed therapy."],
+  pearls:["FND is diagnosed by positive signs on exam, not by exclusion.",
+    "The old terms 'conversion disorder' and 'pseudoseizures' are outdated and often feel dismissive to patients.",
+    "FND and epilepsy can coexist."],
+  oneliner:"[age]-year-old [sex] with functional neurological disorder ([type]), diagnosed by [positive signs].",
+  tags:{seiz:"functional seizures", motor:"functional motor symptoms", psych:"psychiatric comorbidity", epi:"comorbid epilepsy"},
+  src:[["Hallett et al., Functional neurological disorder (Lancet Neurol 2022)","https://doi.org/10.1016/S1474-4422(21)00422-1"],
+    ["ILAE minimum requirements for PNES diagnosis (LaFrance, Epilepsia 2013)","https://doi.org/10.1111/epi.12356"],
+    ["neurosymptoms.org (patient information)","https://neurosymptoms.org"]] }
+});
+
+/* New family medicine visits */
+Object.assign(PROB5, {
+fm_anxiety:{ name:"Anxiety (generalized anxiety and panic)", short:"anxiety", area:"Chronic care", clinic:true, suspectLabel:"Who to screen or test",
+  suspect:["Screen adults 64 and younger, including during pregnancy and after birth, with the GAD-7 (USPSTF 2023).",
+    "Generalized anxiety: hard-to-control worry most days for 6 months or more, with restlessness, fatigue, poor concentration, irritability, muscle tension, or poor sleep.",
+    "Panic disorder: sudden panic attacks with fear of the next one. Often presents as palpitations, chest pain, dizziness, stomach symptoms, or insomnia."],
+  mimics:[
+    ["Hyperthyroidism","Weight loss, heat intolerance, tremor. Check TSH."],
+    ["Caffeine, stimulants, alcohol or benzodiazepine withdrawal","Ask about all substances."],
+    ["Arrhythmia, asthma, COPD","Palpitations or breathlessness with exam or ECG findings."],
+    ["Depression, bipolar disorder, PTSD, OCD","Often occur together. Ask about mania before starting an antidepressant."]
+  ],
+  confirm:[
+    "GAD-7: 5 mild, 10 moderate, 15 severe. 10 or more suggests generalized anxiety disorder.",
+    "PHQ-9 for depression. Ask about suicidal thoughts and substance use.",
+    "TSH. ECG if palpitations or chest pain."
+  ],
+  size:["GAD-7 severity plus how much it affects work, school, and relationships."],
+  dispo:[
+    "Primary care for most.",
+    "Psychiatry for severe symptoms, bipolar disorder, substance use, suicidal thoughts, or no response to 2 treatments."
+  ],
+  forks:[
+    {k:"mod", q:"Moderate or severe (GAD-7 10 or more)?"},
+    {k:"panic", q:"Panic attacks?"},
+    {k:"dep", q:"Depression too?"},
+    {k:"sud", q:"Substance use (avoid benzodiazepines)?"},
+    {k:"preg", q:"Pregnant or breastfeeding?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"CBT is first line and works as well as medicine. Self-guided or digital CBT for mild symptoms."},
+      {text:"Exercise, regular sleep, less caffeine and alcohol."} ]},
+    {if:{mod:true}, label:"Medicine (SSRI or SNRI first)", items:[
+      {text:"Sertraline 25 mg daily for 1 week, then 50 mg. Increase to 50–200 mg as needed."},
+      {text:"Escitalopram 5–10 mg daily, up to 20 mg", or:"or"},
+      {text:"Venlafaxine XR 37.5 mg daily, then 75–225 mg", or:"or"},
+      {text:"Duloxetine 30 mg daily, then 60 mg", or:"or"},
+      {text:"Buspirone 7.5 mg twice daily, up to 15–30 mg twice daily, for generalized anxiety (not panic).", or:"or"} ]},
+    {if:{panic:true}, label:"Panic", items:[
+      {text:"Start the SSRI at half the usual dose for a week (early jitteriness is common)."},
+      {text:"CBT with exposure work."} ]},
+    {if:{sud:false}, label:"Short-term relief", items:[
+      {text:"Hydroxyzine 25–50 mg as needed."},
+      {text:"Avoid long-term benzodiazepines. If used, only as a short bridge while the SSRI starts working."} ]},
+    {if:{sud:true}, label:"With substance use", items:[
+      {text:"Avoid benzodiazepines. Hydroxyzine as needed. Treat the substance use disorder."} ]},
+    {if:{preg:true}, label:"Pregnancy or breastfeeding", items:[
+      {text:"CBT first. Sertraline is a common choice if medicine is needed."} ]}
+  ],
+  other:["PHQ-9 and GAD-7 at each visit to track response.",
+    "Safety plan if suicidal thoughts."],
+  expect:["Response in 4–6 weeks, full effect at 8–12 weeks.",
+    "Continue for 6–12 months after symptoms resolve."],
+  notImproving:["Check adherence and dose, and look for depression, substance use, or bipolar disorder.",
+    "Switch to another SSRI or SNRI, add CBT, or refer to psychiatry."],
+  deescalate:["Taper slowly after 6–12 months of remission."],
+  watch:["Suicidal thoughts in people under 25 on antidepressants (boxed warning)",
+    "Activation or mania",
+    "Benzodiazepine dependence"],
+  stop:["Suicidal thoughts, bipolar disorder, psychosis, substance use disorder, or no response to 2 adequate trials."],
+  pearls:["CBT and SSRIs are equally effective. Combining them helps more.",
+    "Buspirone doesn't help panic disorder.",
+    "Tell patients that early side effects usually fade within 1–2 weeks."],
+  oneliner:"[age]-year-old [sex] with [generalized anxiety/panic disorder], GAD-7 [x], starting [treatment].",
+  tags:{mod:"moderate to severe", panic:"panic attacks", dep:"comorbid depression", sud:"substance use", preg:"pregnant or breastfeeding"},
+  src:[["USPSTF 2023: anxiety screening in adults","https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/anxiety-adults-screening"],
+    ["GAD-7 validation (Spitzer, Arch Intern Med 2006)","https://doi.org/10.1001/archinte.166.10.1092"],
+    ["NICE CG113: generalized anxiety and panic disorder","https://www.nice.org.uk/guidance/cg113"]] },
+
+fm_gerd:{ name:"Heartburn, GERD, and dyspepsia", short:"GERD", area:"Chronic care", clinic:true,
+  suspect:["Heartburn and regurgitation, worse after meals or lying down: typical GERD.",
+    "Upper abdominal pain, burning, or early fullness: dyspepsia.",
+    "Chronic cough, hoarseness, or hard-to-control asthma can come from reflux."],
+  mimics:[
+    ["Cardiac chest pain","Exertional pain or risk factors. Rule it out first."],
+    ["Peptic ulcer or H. pylori","Test and treat H. pylori."],
+    ["Eosinophilic esophagitis","Trouble swallowing or food sticking, young, allergies."],
+    ["Medicines","NSAIDs, bisphosphonates, doxycycline, potassium tablets."],
+    ["Biliary colic, gastroparesis, cancer","Pattern, weight loss, alarm features."]
+  ],
+  confirm:[
+    "Typical symptoms without alarm features: an 8-week PPI trial (ACG 2022).",
+    "Endoscopy for alarm features: trouble or pain swallowing, bleeding or iron-deficiency anemia, weight loss, persistent vomiting, or new symptoms at 60 or older.",
+    "Dyspepsia under 60: test for H. pylori (stool antigen or breath test, off PPIs for 2 weeks) and treat if positive."
+  ],
+  size:[
+    "Barrett screening: chronic GERD plus 3 or more of male sex, age over 50, white race, central obesity, smoking, or a family history of Barrett or esophageal cancer (ACG 2022)."
+  ],
+  dispo:[
+    "Clinic.",
+    "GI for alarm features, symptoms despite twice-daily PPI, or Barrett screening."
+  ],
+  forks:[
+    {k:"alarm", q:"Alarm features: trouble swallowing, bleeding, weight loss, vomiting, or 60+ with new symptoms?"},
+    {k:"hp", q:"H. pylori positive?"},
+    {k:"pcn", q:"Penicillin allergy?"},
+    {k:"resp", q:"Symptoms gone after 8 weeks of PPI?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Weight loss if overweight, raise the head of the bed, no meals 2–3 h before bed, avoid personal triggers, stop smoking."} ]},
+    {if:{alarm:true}, label:"Alarm features", items:[
+      {text:"Refer for upper endoscopy."} ]},
+    {if:{resp:false}, label:"Acid suppression", items:[
+      {text:"Omeprazole 20 mg daily (or another PPI) 30–60 minutes before breakfast for 8 weeks."},
+      {text:"Partial response: twice daily, before breakfast and dinner."},
+      {text:"Mild or night-time symptoms: famotidine 20 mg twice daily.", or:"or"} ]},
+    {if:{hp:true, pcn:false}, label:"H. pylori: 14 days (ACG 2024)", items:[
+      {text:"Bismuth quadruple: PPI twice daily, bismuth (subsalicylate 300 mg or subcitrate 120–300 mg) four times daily, tetracycline 500 mg four times daily, metronidazole 500 mg three or four times daily."},
+      {text:"Vonoprazan 20 mg twice daily plus amoxicillin 1 g three times daily", or:"or"} ]},
+    {if:{hp:true, pcn:true}, label:"H. pylori with penicillin allergy", items:[
+      {text:"Bismuth quadruple therapy for 14 days (no amoxicillin)."} ]},
+    {if:{resp:true}, label:"Responded", items:[
+      {text:"Step down to the lowest dose that works, or on-demand use. Stop if there is no ongoing reason."} ]}
+  ],
+  other:["Confirm H. pylori cure at least 4 weeks after treatment, off PPIs for 2 weeks.",
+    "Review NSAID use."],
+  expect:["Symptoms improve within 2–4 weeks. Reassess at 8 weeks."],
+  notImproving:["Check timing (before meals) and adherence, then go to twice daily.",
+    "Still symptomatic on twice-daily PPI: endoscopy, with or without pH testing. Think of functional heartburn or eosinophilic esophagitis."],
+  deescalate:["Try to taper after 8 weeks if symptoms are gone, except with Barrett esophagus or severe esophagitis."],
+  watch:["Alarm features appearing later",
+    "Long-term PPI: low magnesium, low B12, C. difficile risk"],
+  stop:["Alarm features, symptoms despite twice-daily PPI, or Barrett screening criteria met."],
+  pearls:["A PPI works best 30–60 minutes before a meal.",
+    "PPIs and antibiotics can cause false-negative H. pylori tests.",
+    "Don't continue a PPI indefinitely without a reason."],
+  oneliner:"[age]-year-old [sex] with [typical GERD/dyspepsia], [with/without] alarm features, H. pylori [status].",
+  tags:{alarm:"alarm features", hp:"H. pylori positive", pcn:"penicillin allergy", resp:"responded to PPI"},
+  src:[["ACG 2022 GERD guideline (Katz, AJG)","https://doi.org/10.14309/ajg.0000000000001538"],
+    ["ACG/CAG 2017 dyspepsia guideline (Moayyedi, AJG)","https://doi.org/10.1038/ajg.2017.154"],
+    ["ACG 2024 H. pylori guideline (Chey, AJG)","https://doi.org/10.14309/ajg.0000000000002968"]] },
+
+fm_gout:{ name:"Gout", short:"gout", area:"Chronic care", clinic:true,
+  suspect:["Sudden severe pain, redness, and swelling in one joint, peaking within 24 h, often at night. Usually the big toe, midfoot, ankle, or knee.",
+    "Risk: men, older age, CKD, diuretics, alcohol (especially beer), sugary drinks, red meat and seafood, obesity.",
+    "Lumps (tophi) on the ears, elbows, or fingers in long-standing gout."],
+  mimics:[
+    ["Septic arthritis","Fever, very ill. Can coexist with gout. Tap the joint if unsure."],
+    ["Pseudogout (CPPD)","Older, often the knee or wrist, calcium pyrophosphate crystals."],
+    ["Cellulitis, injury, reactive arthritis","History and exam."]
+  ],
+  confirm:[
+    "Joint aspiration with needle-shaped, negatively birefringent crystals is the gold standard. Send Gram stain and culture too.",
+    "Serum urate can be normal during a flare. Recheck 2–4 weeks later.",
+    "A typical big-toe flare can be diagnosed clinically. Ultrasound or dual-energy CT if unclear."
+  ],
+  size:["How often flares happen, tophi, joint damage on X-ray, CKD, urate level."],
+  dispo:[
+    "Clinic.",
+    "ED or same-day joint tap if fever or septic arthritis is possible."
+  ],
+  forks:[
+    {k:"flare", q:"Flare now?"},
+    {k:"ult", q:"Needs urate-lowering therapy: 2+ flares a year, tophi, or joint damage?"},
+    {k:"ckd", q:"CKD stage 3 or worse?"},
+    {k:"hla", q:"Southeast Asian or African American (HLA-B*58:01 test before allopurinol)?"}
+  ],
+  orders:[
+    {if:{flare:true}, label:"Flare: start within 24 h (any one)", items:[
+      {text:"Colchicine 1.2 mg, then 0.6 mg 1 hour later, then 0.6 mg once or twice daily until resolved (lower dose in CKD)"},
+      {text:"Naproxen 500 mg twice daily until resolved", or:"or", if:{ckd:false}},
+      {text:"Prednisone 30–40 mg daily for 5 days", or:"or"},
+      {text:"Steroid injection into the joint if only one joint", or:"or"},
+      {text:"Ice and rest. Don't stop urate-lowering therapy during a flare."} ]},
+    {if:{ult:true}, label:"Urate-lowering therapy (treat to target)", items:[
+      {text:"Test HLA-B*58:01 first; don't use allopurinol if positive.", if:{hla:true}},
+      {text:"Allopurinol 100 mg daily (50 mg in CKD stage 4 or worse). Increase by 100 mg every 2–5 weeks until urate is under 6 mg/dL."},
+      {text:"Febuxostat is an alternative (FDA cardiovascular warning).", or:"or"},
+      {text:"Flare prevention while starting: colchicine 0.6 mg once or twice daily for 3–6 months."} ]},
+    {if:{}, label:"Everyone", items:[
+      {text:"Limit alcohol (especially beer), sugary drinks, organ meats. Weight loss if overweight."},
+      {text:"If on hydrochlorothiazide for blood pressure, consider switching to losartan."} ]}
+  ],
+  other:["Uric acid, CMP, CBC. Lipids and A1c (gout travels with metabolic syndrome)."],
+  expect:["A flare settles within 1–2 weeks.",
+    "Check urate every 2–5 weeks while adjusting the dose, then every 6 months."],
+  notImproving:["Check adherence and that the dose was actually increased to target.",
+    "Refractory tophaceous gout: rheumatology (pegloticase)."],
+  deescalate:["Stop flare prevention after 3–6 months once urate is at target and there are no flares."],
+  watch:["Allopurinol rash in the first months: stop immediately (risk of severe skin reactions)",
+    "Colchicine toxicity with CKD or interacting drugs (clarithromycin, statins)"],
+  stop:["Possible septic joint, refractory gout, unclear diagnosis, or pregnancy."],
+  pearls:["ACR 2020: start urate-lowering therapy for 1 or more tophi, joint damage on X-ray, or 2 or more flares a year.",
+    "Starting allopurinol during a flare is fine if flare treatment is given (ACR 2020).",
+    "Treat to target: urate under 6 mg/dL."],
+  oneliner:"[age]-year-old [sex] with gout ([x] flares a year, [tophi]), urate [x], on [therapy].",
+  tags:{flare:"acute flare", ult:"needs urate-lowering therapy", ckd:"CKD", hla:"HLA-B*58:01 testing indicated"},
+  src:[["ACR 2020 gout guideline (FitzGerald, Arthritis Care Res)","https://doi.org/10.1002/acr.24180"],
+    ["ACP 2017 acute and recurrent gout guideline (Qaseem, Ann Intern Med)","https://doi.org/10.7326/M16-0570"]] },
+
+fm_knee:{ name:"Knee pain and osteoarthritis", short:"knee osteoarthritis", area:"Acute visits", clinic:true,
+  suspect:["Over 45 with knee pain on activity and morning stiffness under 30 minutes: clinical osteoarthritis (NICE).",
+    "Crepitus, bony enlargement, less range of motion.",
+    "A twisting injury with swelling within hours suggests ACL or meniscus. Locking or catching suggests meniscus.",
+    "A red, hot, swollen knee needs a joint tap for infection or crystals."],
+  mimics:[
+    ["Septic arthritis, gout, pseudogout","Hot, swollen joint. Tap it."],
+    ["Inflammatory arthritis","Morning stiffness over 1 hour, several joints."],
+    ["Hip pain referred to the knee","Pain on hip rotation."],
+    ["Patellofemoral pain","Younger, pain with stairs, squatting, or sitting long."],
+    ["Pes anserine bursitis, Baker cyst","Inner knee tenderness, or a swelling behind the knee (rule out DVT)."]
+  ],
+  confirm:[
+    "Typical osteoarthritis is a clinical diagnosis.",
+    "Standing X-ray if atypical or surgery is being considered.",
+    "After trauma, use the Ottawa knee rule: X-ray if 55 or older, kneecap tenderness only, fibular head tenderness, can't bend to 90°, or can't take 4 steps.",
+    "MRI is not routine."
+  ],
+  size:["How much it limits daily life. Acute injury or degenerative."],
+  dispo:[
+    "Clinic.",
+    "Orthopedics for locking, instability in active patients, or severe osteoarthritis despite good conservative care.",
+    "Same day for a possible septic joint."
+  ],
+  forks:[
+    {k:"oa", q:"Osteoarthritis pattern: over 45, pain with activity, short stiffness?"},
+    {k:"injury", q:"Acute injury?"},
+    {k:"nsaidrisk", q:"CKD, GI bleed risk, or heart disease (limit oral NSAIDs)?"},
+    {k:"wt", q:"BMI 25 or more?"}
+  ],
+  orders:[
+    {if:{oa:true}, label:"Osteoarthritis (ACR 2019)", items:[
+      {text:"Exercise is the core treatment: strengthening, walking, tai chi. Refer to PT."},
+      {text:"Topical diclofenac 1% gel, 4 g up to 4 times daily. First choice, especially at 75 or older."},
+      {text:"Oral NSAID at the lowest dose for the shortest time (for example naproxen 250–500 mg twice daily), with a PPI if GI risk.", if:{nsaidrisk:false}},
+      {text:"Duloxetine 30 mg daily, then 60 mg, for ongoing pain.", or:"or"},
+      {text:"Steroid injection into the knee for flares (short-term benefit)."},
+      {text:"Knee brace, and a cane in the opposite hand."} ]},
+    {if:{wt:true, oa:true}, label:"Weight", items:[
+      {text:"Weight loss of 5–10% or more reduces pain."} ]},
+    {if:{oa:true}, label:"Avoid (ACR 2019)", items:[
+      {text:"Opioids, hyaluronic acid injections, glucosamine, platelet-rich plasma, and stem cell injections."} ]},
+    {if:{injury:true}, label:"Acute injury", items:[
+      {text:"Protection, ice, compression, elevation, early gentle movement."},
+      {text:"X-ray by the Ottawa rule. Refer to sports medicine or orthopedics if unstable or locking."} ]}
+  ],
+  other:["Aspirate and send cell count, crystals, Gram stain, and culture if hot and swollen."],
+  expect:["Exercise benefit appears over 6–12 weeks."],
+  notImproving:["Steroid injection for flares. Refer for joint replacement when pain and function stay poor despite conservative care."],
+  deescalate:["Stop oral NSAIDs once a flare settles."],
+  watch:["NSAID risks: GI bleeding, kidney injury, heart failure",
+    "Limit steroid injections to about 3–4 a year"],
+  stop:["Locking, instability, possible infection, or failed conservative care."],
+  pearls:["X-ray severity doesn't match pain well.",
+    "Topical NSAIDs work nearly as well as oral ones with fewer side effects.",
+    "Acetaminophen gives only a small benefit in osteoarthritis."],
+  oneliner:"[age]-year-old [sex] with [knee osteoarthritis/acute knee injury], [function], on [treatment].",
+  tags:{oa:"osteoarthritis", injury:"acute injury", nsaidrisk:"NSAID risk", wt:"overweight"},
+  src:[["ACR/AF 2019 osteoarthritis guideline (Kolasinski, Arthritis Care Res 2020)","https://doi.org/10.1002/acr.24131"],
+    ["NICE NG226: osteoarthritis (2022)","https://www.nice.org.uk/guidance/ng226"],
+    ["Ottawa knee rule (Stiell, JAMA 1997)","https://doi.org/10.1001/jama.278.23.2075"]] },
+
+fm_tobacco:{ name:"Tobacco use and quitting", short:"Quit smoking", area:"Chronic care", clinic:true, suspectLabel:"Who to screen or test",
+  suspect:["Ask every adult about tobacco and vaping at every visit, including pregnant patients (USPSTF 2021).",
+    "Include cigarettes, e-cigarettes, cigars, and smokeless tobacco."],
+  mimics:[],
+  confirm:[
+    "Record cigarettes per day, time to first cigarette (within 30 minutes means high dependence), past quit attempts, and readiness.",
+    "Lung cancer screening: yearly low-dose CT at 50–80 with 20 or more pack-years who smoke now or quit within 15 years (USPSTF 2021).",
+    "AAA screening: one ultrasound for men 65–75 who have ever smoked."
+  ],
+  size:["Dependence level and readiness to quit."],
+  dispo:[
+    "Clinic. Quitline: 1-800-QUIT-NOW."
+  ],
+  forks:[
+    {k:"ready", q:"Ready to quit in the next month?"},
+    {k:"heavy", q:"High dependence: first cigarette within 30 minutes or 20+ a day?"},
+    {k:"preg", q:"Pregnant?"},
+    {k:"lcs", q:"Eligible for lung cancer screening?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Ask, advise to quit in clear terms, and refer to the quitline. Even brief advice works."} ]},
+    {if:{ready:true, preg:false}, label:"Ready to quit (medicine plus counseling)", items:[
+      {text:"Varenicline 0.5 mg daily for 3 days, 0.5 mg twice daily for 4 days, then 1 mg twice daily for 12 weeks (another 12 weeks if successful). Most effective single drug."},
+      {text:"Combination NRT: patch (21 mg if over 10 cigarettes a day, 14 mg if 10 or fewer) plus gum or lozenge as needed (4 mg if first cigarette within 30 minutes, otherwise 2 mg)", or:"or"},
+      {text:"Bupropion SR 150 mg daily for 3 days, then twice daily. Start 1–2 weeks before the quit date.", or:"or"},
+      {text:"Set a quit date and follow up within 1–2 weeks."} ]},
+    {if:{ready:false}, label:"Not ready yet", items:[
+      {text:"Motivational interviewing. Offer to 'cut down to quit' with varenicline or NRT."} ]},
+    {if:{preg:true}, label:"Pregnancy", items:[
+      {text:"Counseling first. NRT can be considered after discussing risks and benefits."} ]},
+    {if:{lcs:true}, label:"Screening", items:[
+      {text:"Order a yearly low-dose CT after shared decision-making."} ]}
+  ],
+  other:["Varenicline is safe in people with mental illness (EAGLES trial)."],
+  expect:["Most people need several attempts. Each attempt raises the chance of success."],
+  notImproving:["Raise the NRT dose, combine varenicline with NRT, or extend treatment."],
+  deescalate:["Taper NRT over the last weeks of treatment."],
+  watch:["Varenicline: nausea, vivid dreams",
+    "Bupropion: seizures (avoid with seizure or eating disorders), insomnia",
+    "Weight gain after quitting"],
+  stop:["Follow-up plan at every visit."],
+  pearls:["Varenicline and combination NRT work about equally well and better than a single NRT product.",
+    "Medicine plus counseling works better than either alone.",
+    "E-cigarettes: USPSTF finds insufficient evidence to recommend them for quitting."],
+  oneliner:"[age]-year-old [sex] who smokes [x] cigarettes a day ([x] pack-years), [ready/not ready] to quit, starting [treatment].",
+  tags:{ready:"ready to quit", heavy:"high dependence", preg:"pregnant", lcs:"eligible for lung cancer screening"},
+  src:[["USPSTF 2021: tobacco cessation in adults","https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-use-in-adults-and-pregnant-women-counseling-and-interventions"],
+    ["USPSTF 2021: lung cancer screening","https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/lung-cancer-screening"],
+    ["EAGLES trial (Anthenelli, Lancet 2016)","https://doi.org/10.1016/S0140-6736(16)30272-0"]] },
+
+fm_rhinitis:{ name:"Allergic rhinitis", short:"allergic rhinitis", area:"Acute visits", clinic:true,
+  suspect:["Sneezing, itchy nose, eyes, or palate, clear runny nose, and congestion, seasonal or with triggers (pollen, dust mites, pets).",
+    "Dark circles under the eyes, a crease across the nose, pale swollen nasal lining.",
+    "Often occurs with asthma and eczema."],
+  mimics:[
+    ["Viral cold","Under 10 days, sore throat, sometimes fever."],
+    ["Non-allergic rhinitis","Triggered by smells, temperature, or spicy food, without itch."],
+    ["Rebound congestion","Decongestant spray used for more than 3–5 days."],
+    ["Sinusitis, nasal polyps, deviated septum","Facial pain, loss of smell, one-sided blockage."]
+  ],
+  confirm:[
+    "Clinical diagnosis.",
+    "Allergy testing (skin or blood) if the diagnosis is unclear, symptoms are uncontrolled, or immunotherapy is being considered.",
+    "No imaging."
+  ],
+  size:["Intermittent or persistent. Mild, or moderate to severe (affects sleep, work, or school)."],
+  dispo:[
+    "Clinic.",
+    "Allergist for immunotherapy, uncontrolled symptoms, or with asthma."
+  ],
+  forks:[
+    {k:"modsev", q:"Moderate to severe, or persistent?"},
+    {k:"eye", q:"Eye symptoms?"},
+    {k:"preg", q:"Pregnant?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Avoid triggers where possible. Saline rinses."} ]},
+    {if:{modsev:false}, label:"Mild or intermittent", items:[
+      {text:"Second-generation antihistamine: cetirizine 10 mg, loratadine 10 mg, or fexofenadine 180 mg daily"},
+      {text:"Azelastine nasal spray", or:"or"} ]},
+    {if:{modsev:true}, label:"Moderate to severe or persistent", items:[
+      {text:"Intranasal steroid first line: fluticasone 2 sprays each nostril daily, aimed away from the septum."},
+      {text:"Not enough: add an intranasal antihistamine (azelastine-fluticasone combination spray)."} ]},
+    {if:{eye:true}, label:"Eyes", items:[
+      {text:"Ketotifen or olopatadine eye drops."} ]},
+    {if:{preg:true}, label:"Pregnancy", items:[
+      {text:"Budesonide nasal spray, and loratadine or cetirizine if needed."} ]},
+    {if:{}, label:"Avoid", items:[
+      {text:"First-generation antihistamines (diphenhydramine), decongestant sprays for more than 3 days, and steroid injections."},
+      {text:"Montelukast is not first line (boxed warning for psychiatric side effects)."} ]}
+  ],
+  other:["Ask about asthma symptoms."],
+  expect:["Intranasal steroids start working within days, with full effect in 1–2 weeks."],
+  notImproving:["Check spray technique and daily use. Combine a nasal steroid with a nasal antihistamine.",
+    "Allergy testing and immunotherapy (shots or tablets under the tongue)."],
+  deescalate:["Use as needed outside the season."],
+  watch:["Nosebleeds with nasal steroids",
+    "Sedation with antihistamines"],
+  stop:["Uncontrolled despite treatment, asthma, one-sided symptoms, or polyps."],
+  pearls:["Intranasal steroids are the most effective single treatment.",
+    "Use them every day, not only as needed, for best effect.",
+    "Aim the spray toward the outer side of the nose to prevent nosebleeds."],
+  oneliner:"[age]-year-old [sex] with [intermittent/persistent], [mild/moderate-severe] allergic rhinitis.",
+  tags:{modsev:"moderate to severe", eye:"eye symptoms", preg:"pregnant"},
+  src:[["AAAAI/ACAAI 2020 rhinitis practice parameter (Dykewicz, JACI)","https://doi.org/10.1016/j.jaci.2020.07.007"],
+    ["AAO-HNS 2015 allergic rhinitis guideline (Seidman)","https://doi.org/10.1177/0194599814561600"]] },
+
+fm_vaginitis:{ name:"Vaginal discharge and STI testing", short:"vaginitis", area:"Women's health", clinic:true,
+  suspect:["Abnormal discharge, odor, itching, irritation, painful urination, or pelvic pain.",
+    "New or multiple partners.",
+    "Screen: chlamydia and gonorrhea yearly in sexually active women 24 and younger and older women at risk (USPSTF 2021). HIV and syphilis by risk."],
+  mimics:[
+    ["Bacterial vaginosis","Thin gray discharge, fishy odor, pH over 4.5, clue cells, little irritation."],
+    ["Yeast","Thick white discharge, itching, normal pH."],
+    ["Trichomonas","Frothy yellow-green discharge, pH over 4.5, irritation."],
+    ["Cervicitis from chlamydia or gonorrhea","Discharge from the cervix, bleeding after sex."],
+    ["Atrophic vaginitis, contact dermatitis, herpes, PID","Age, products used, ulcers, pelvic tenderness."]
+  ],
+  confirm:[
+    "Vaginal pH, wet mount and KOH, whiff test (Amsel criteria: 3 of 4 for BV), or a molecular vaginal panel.",
+    "NAAT for chlamydia, gonorrhea, and trichomonas (a self-collected vaginal swab is fine).",
+    "Pregnancy test if pelvic pain or before treatment choices that depend on it. Offer HIV and syphilis testing."
+  ],
+  size:["PID: lower abdominal pain with cervical motion, uterine, or adnexal tenderness. Treat on clinical grounds."],
+  dispo:[
+    "Clinic.",
+    "ED or admit for PID with pregnancy, possible tubo-ovarian abscess, severe illness, or unable to take pills."
+  ],
+  forks:[
+    {k:"bv", q:"Bacterial vaginosis?"},
+    {k:"yeast", q:"Yeast?"},
+    {k:"trich", q:"Trichomonas?"},
+    {k:"ctgc", q:"Cervicitis, or chlamydia or gonorrhea positive?"},
+    {k:"pid", q:"PID: pelvic tenderness?"},
+    {k:"preg", q:"Pregnant?"}
+  ],
+  orders:[
+    {if:{bv:true}, label:"Bacterial vaginosis (CDC 2021)", items:[
+      {text:"Metronidazole 500 mg PO twice daily for 7 days"},
+      {text:"Metronidazole gel 0.75%, 5 g in the vagina daily for 5 days", or:"or"},
+      {text:"Clindamycin cream 2%, 5 g in the vagina at bedtime for 7 days", or:"or"} ]},
+    {if:{yeast:true, preg:false}, label:"Yeast", items:[
+      {text:"Fluconazole 150 mg PO once"},
+      {text:"Clotrimazole or miconazole cream in the vagina for 3–7 days", or:"or"} ]},
+    {if:{yeast:true, preg:true}, label:"Yeast in pregnancy", items:[
+      {text:"Topical azole (clotrimazole or miconazole) for 7 days. Avoid oral fluconazole."} ]},
+    {if:{trich:true}, label:"Trichomonas", items:[
+      {text:"Metronidazole 500 mg PO twice daily for 7 days. Treat partners. Retest in 3 months."} ]},
+    {if:{ctgc:true}, label:"Chlamydia or gonorrhea", items:[
+      {text:"Gonorrhea: ceftriaxone 500 mg IM once (1 g if 150 kg or more)."},
+      {text:"Chlamydia: doxycycline 100 mg PO twice daily for 7 days.", if:{preg:false}},
+      {text:"Chlamydia in pregnancy: azithromycin 1 g PO once.", if:{preg:true}},
+      {text:"Treat partners (expedited partner therapy where legal). No sex for 7 days after treatment. Retest in 3 months."} ]},
+    {if:{pid:true}, label:"PID (outpatient)", items:[
+      {text:"Ceftriaxone 500 mg IM once, plus doxycycline 100 mg PO twice daily for 14 days, plus metronidazole 500 mg PO twice daily for 14 days."},
+      {text:"Recheck in 72 h. Admit if not improving."} ]}
+  ],
+  other:["HIV and syphilis testing with any STI test.",
+    "Hepatitis B and HPV vaccination if not done."],
+  expect:["Symptoms improve within a week."],
+  notImproving:["Recurrent BV (3 or more a year): metronidazole gel twice weekly for 4–6 months.",
+    "Recurrent yeast: culture for resistant species, then fluconazole weekly for 6 months.",
+    "Consider reinfection from an untreated partner."],
+  deescalate:["No test of cure for most infections. Retest at 3 months for chlamydia, gonorrhea, and trichomonas."],
+  watch:["Tubo-ovarian abscess or ectopic pregnancy with pelvic pain",
+    "Reinfection"],
+  stop:["Severe PID, pregnancy with PID, or possible abscess: ED."],
+  pearls:["CDC 2021 no longer advises avoiding alcohol with metronidazole.",
+    "Male partners of women with BV don't need treatment.",
+    "Doxycycline replaced azithromycin as first line for chlamydia (CDC 2021), except in pregnancy."],
+  oneliner:"[age]-year-old [sex] with [diagnosis], [STI test results], treated with [regimen].",
+  tags:{bv:"bacterial vaginosis", yeast:"vulvovaginal candidiasis", trich:"trichomonas", ctgc:"chlamydia or gonorrhea", pid:"PID", preg:"pregnant"},
+  src:[["CDC STI Treatment Guidelines 2021","https://www.cdc.gov/std/treatment-guidelines/default.htm"],
+    ["USPSTF 2021: chlamydia and gonorrhea screening","https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/chlamydia-and-gonorrhea-screening"]] },
+
+fm_insomnia:{ name:"Insomnia", short:"insomnia", area:"Chronic care", clinic:true,
+  suspect:["Trouble falling asleep, staying asleep, or waking too early, 3 or more nights a week for 3 months or more, with daytime effects despite enough time in bed.",
+    "Often with depression, anxiety, chronic pain, or menopause.",
+    "Ask about snoring or stopping breathing (sleep apnea), urge to move the legs at night (restless legs), and shift work."],
+  mimics:[
+    ["Sleep apnea","Snoring, witnessed pauses, daytime sleepiness. STOP-BANG."],
+    ["Restless legs","Urge to move the legs in the evening, relieved by moving. Check ferritin."],
+    ["Circadian rhythm problem","Can't fall asleep until very late but sleeps well on own schedule."],
+    ["Depression, anxiety, bipolar disorder","Mood screening."],
+    ["Substances and medicines","Caffeine, alcohol, nicotine, stimulants, steroids, SSRIs, bupropion."]
+  ],
+  confirm:[
+    "Sleep history and a 2-week sleep diary.",
+    "Insomnia Severity Index.",
+    "STOP-BANG 3 or more: sleep study. Ferritin if restless legs."
+  ],
+  size:["Short-term (under 3 months) or chronic."],
+  dispo:[
+    "Clinic.",
+    "Sleep medicine for suspected sleep apnea, unusual behaviors in sleep, or no response."
+  ],
+  forks:[
+    {k:"chronic", q:"Chronic: 3+ nights a week for 3+ months?"},
+    {k:"older", q:"Age 65 or older?"},
+    {k:"osa", q:"Possible sleep apnea (STOP-BANG 3 or more)?"},
+    {k:"maint", q:"Mainly trouble staying asleep?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"CBT for insomnia (CBT-I) is first line (ACP 2016). Digital programs work, such as the free CBT-i Coach app."},
+      {text:"Same wake time every day, get out of bed if awake over 20 minutes, bed only for sleep, no caffeine after noon, limit alcohol."},
+      {text:"Treat depression, anxiety, pain, and other contributors."} ]},
+    {if:{osa:true}, label:"Possible sleep apnea", items:[
+      {text:"Order a sleep study before any sedating medicine."} ]},
+    {if:{chronic:true, maint:false}, label:"If CBT-I isn't enough: trouble falling asleep (short-term, AASM 2017)", items:[
+      {text:"Ramelteon 8 mg at bedtime"},
+      {text:"Zolpidem 5 mg at bedtime (5 mg for women and older adults; up to 10 mg for men)", or:"or", if:{older:false}} ]},
+    {if:{chronic:true, maint:true}, label:"If CBT-I isn't enough: trouble staying asleep (short-term, AASM 2017)", items:[
+      {text:"Low-dose doxepin 3–6 mg at bedtime"},
+      {text:"Suvorexant 10–20 mg or lemborexant 5 mg at bedtime", or:"or"},
+      {text:"Eszopiclone 1–2 mg at bedtime", or:"or", if:{older:false}} ]},
+    {if:{}, label:"Avoid", items:[
+      {text:"Diphenhydramine and other over-the-counter sleep aids, trazodone and melatonin for chronic insomnia (AASM suggests against), and benzodiazepines in older adults (Beers)."} ]}
+  ],
+  other:["Review medicines that disrupt sleep."],
+  expect:["CBT-I works within 4–8 weeks and lasts longer than medicine."],
+  notImproving:["Review the sleep diary, look for sleep apnea, restless legs, or mood disorders, and refer to sleep medicine."],
+  deescalate:["Taper hypnotics slowly once CBT-I is under way."],
+  watch:["Complex sleep behaviors (sleepwalking, sleep-driving) with zolpidem and eszopiclone: boxed warning",
+    "Falls and next-day impairment"],
+  stop:["Possible sleep apnea, parasomnias, or no response."],
+  pearls:["CBT-I beats medicine long-term.",
+    "Sleep restriction feels counterintuitive but is one of the most effective parts of CBT-I.",
+    "Women should start zolpidem at 5 mg because of next-morning impairment (FDA)."],
+  oneliner:"[age]-year-old [sex] with chronic insomnia ([onset/maintenance]), ISI [x], starting [CBT-I/medicine].",
+  tags:{chronic:"chronic", older:"older adult", osa:"possible sleep apnea", maint:"sleep maintenance"},
+  src:[["ACP 2016 chronic insomnia guideline (Qaseem, Ann Intern Med)","https://doi.org/10.7326/M15-2175"],
+    ["AASM 2017 pharmacologic treatment (Sateia, JCSM)","https://doi.org/10.5664/jcsm.6470"],
+    ["AASM 2021 behavioral treatment (Edinger, JCSM)","https://doi.org/10.5664/jcsm.8986"]] },
+
+fm_bph:{ name:"BPH and urinary symptoms in men", short:"BPH", area:"Chronic care", clinic:true,
+  suspect:["A man over 50 with a weak stream, hesitancy, straining, feeling of incomplete emptying, frequency, urgency, or waking at night to urinate.",
+    "Urinary retention after anticholinergics, decongestants, or opioids.",
+    "Score symptoms with the IPSS."],
+  mimics:[
+    ["UTI or prostatitis","Pain, fever, pyuria."],
+    ["Prostate or bladder cancer","Abnormal rectal exam, blood in the urine, smoking history."],
+    ["Overactive bladder","Urgency and frequency without blockage."],
+    ["Too much urine at night","Heart failure, sleep apnea, evening fluids, diabetes."],
+    ["Urethral stricture, neurogenic bladder","Past trauma or infection, neurologic disease."]
+  ],
+  confirm:[
+    "History, IPSS, rectal exam, urinalysis.",
+    "PSA if life expectancy is over 10 years and the result would change care (shared decision).",
+    "Post-void residual if retention is suspected. Creatinine if retention or kidney concern."
+  ],
+  size:["IPSS: 0–7 mild, 8–19 moderate, 20–35 severe."],
+  dispo:[
+    "Clinic.",
+    "Urology for retention, blood in the urine, abnormal rectal exam or PSA, recurrent UTIs, bladder stones, or no response to medicine."
+  ],
+  forks:[
+    {k:"modsev", q:"Moderate or severe (IPSS 8+) and bothersome?"},
+    {k:"large", q:"Enlarged prostate: over 30 mL on exam or PSA over 1.5?"},
+    {k:"storage", q:"Mainly urgency and frequency?"},
+    {k:"ed", q:"Erectile dysfunction too?"},
+    {k:"cataract", q:"Cataract surgery planned?"}
+  ],
+  orders:[
+    {if:{}, label:"Everyone", items:[
+      {text:"Less fluid in the evening, less caffeine and alcohol, timed voiding."},
+      {text:"Review medicines: anticholinergics, decongestants, diuretic timing."} ]},
+    {if:{modsev:false}, label:"Mild or not bothersome", items:[
+      {text:"Watchful waiting with lifestyle changes."} ]},
+    {if:{modsev:true}, label:"Moderate to severe", items:[
+      {text:"Tamsulosin 0.4 mg daily, 30 minutes after the same meal each day"},
+      {text:"Alfuzosin 10 mg daily", or:"or"} ]},
+    {if:{large:true}, label:"Enlarged prostate", items:[
+      {text:"Add finasteride 5 mg daily. Shrinks the prostate over 6–12 months and lowers the risk of retention and surgery. It halves the PSA."} ]},
+    {if:{ed:true}, label:"With erectile dysfunction", items:[
+      {text:"Tadalafil 5 mg daily treats both."} ]},
+    {if:{storage:true}, label:"Urgency and frequency", items:[
+      {text:"Add mirabegron 25–50 mg daily (or an antimuscarinic) if post-void residual is low (under 250 mL)."} ]},
+    {if:{cataract:true}, label:"Before cataract surgery", items:[
+      {text:"Tell the eye surgeon: tamsulosin causes floppy iris syndrome. Consider delaying tamsulosin until after surgery."} ]}
+  ],
+  other:["Urinalysis. Creatinine if retention."],
+  expect:["Alpha-blockers help within days to weeks. Finasteride takes 3–6 months."],
+  notImproving:["Check post-void residual. Refer to urology for procedures."],
+  deescalate:["Stop medicines that worsen urinary flow."],
+  watch:["Dizziness and low blood pressure on standing",
+    "Urinary retention",
+    "Sexual side effects"],
+  stop:["Retention, blood in the urine, recurrent UTIs, abnormal rectal exam or PSA, or kidney injury."],
+  pearls:["Double the PSA value when interpreting it on finasteride.",
+    "Alpha-blockers don't shrink the prostate. 5-alpha reductase inhibitors do.",
+    "Nocturia is often from too much urine at night, not the prostate."],
+  oneliner:"[age]-year-old man with [mild/moderate/severe] LUTS (IPSS [x]) from BPH, on [therapy].",
+  tags:{modsev:"moderate to severe", large:"enlarged prostate", storage:"storage symptoms", ed:"erectile dysfunction", cataract:"cataract surgery planned"},
+  src:[["AUA 2021 BPH guideline (amended 2023)","https://www.auanet.org/guidelines-and-quality/guidelines/benign-prostatic-hyperplasia-(bph)-guideline"]] }
+});
+Object.assign(PROB, PROB5);
+
+/* "When to suspect it": who should make you think of each problem (or who to screen, for screening-type clinic visits). */
+const SUSPECT = {
+cap:["Cough, fever, shortness of breath, or pleuritic chest pain with new crackles or low oxygen.",
+  "Older adults may have only confusion, falls, or fast breathing, without fever.",
+  "Think of it in any patient with sepsis and no obvious source."],
+uti:["Painful urination, frequency, urgency, or suprapubic pain: cystitis.",
+  "Fever, flank pain, costovertebral angle tenderness, or nausea: pyelonephritis.",
+  "Confusion alone with bacteria in the urine is usually not a UTI. Look for urinary symptoms or fever with no other source (IDSA 2019)."],
+cellulitis:["One-sided spreading redness, warmth, swelling, and tenderness, usually on the lower leg.",
+  "Entry points: skin breaks, athlete's foot, lymphedema, venous insufficiency.",
+  "Fluctuance or pus means abscess. Pain out of proportion, crepitus, blisters, or very fast spread: think necrotizing infection."],
+sepsis:["Suspected infection plus new organ dysfunction: low blood pressure, confusion, breathing rate 22 or higher, rising lactate, low urine output, new AKI or low platelets.",
+  "Older, immunosuppressed patients, and those on beta-blockers or steroids may have no fever or fast heart rate.",
+  "Low body temperature is a bad sign, not a reassuring one."],
+adhf:["Worsening breathlessness, orthopnea, waking up short of breath, swelling, or weight gain over days in someone with heart failure or its risk factors.",
+  "Exam: raised JVP, S3, crackles, hepatojugular reflux, edema.",
+  "Look for the trigger: missed medicines or salt, ischemia, AF, high blood pressure, infection, NSAIDs, or new drugs (thiazolidinediones, diltiazem, verapamil)."],
+afib:["Palpitations, breathlessness, fatigue, dizziness, or an irregularly irregular pulse. Often found on telemetry.",
+  "Common triggers: infection or sepsis, surgery (especially cardiac), alcohol, hyperthyroidism, PE, low oxygen, low potassium or magnesium."],
+copd:["Known COPD (or a heavy smoker) with worse breathlessness, cough, or more or purulent sputum over 14 days or less (GOLD).",
+  "Usual triggers: viral or bacterial infection, air pollution.",
+  "PE, heart failure, pneumonia, and pneumothorax can cause or mimic an exacerbation."],
+dka:["High glucose with nausea, vomiting, abdominal pain, deep fast breathing, thirst, and frequent urination.",
+  "Type 1 diabetes with any illness, missed insulin, or an insulin pump problem.",
+  "On an SGLT2 inhibitor: DKA can occur with glucose under 250 (euglycemic DKA). Check ketones and the anion gap.",
+  "HHS: older patient with type 2 diabetes, days of urination and dehydration, confusion, glucose often over 600."],
+aki:["Creatinine up 0.3 mg/dL or more within 48 h, or 1.5 times baseline within 7 days, or urine output under 0.5 mL/kg/h for 6 h (KDIGO).",
+  "At risk: sepsis, low blood pressure, contrast, NSAIDs, vancomycin with piperacillin-tazobactam, aminoglycosides, ACE inhibitors or ARBs with volume loss, urinary retention.",
+  "Usually silent: found on routine labs."],
+hyperk:["Usually found on labs. Weakness and palpitations come late.",
+  "At risk: CKD or AKI, ACE inhibitors, ARBs, spironolactone, trimethoprim, heparin, NSAIDs, potassium supplements, rhabdomyolysis, tumor lysis, DKA.",
+  "A hemolyzed sample can falsely raise potassium. Repeat if the ECG is normal and it doesn't fit."],
+hypona:["Usually found on labs. Symptoms depend on how low and how fast: nausea, headache, confusion, falls, seizures.",
+  "At risk: thiazides, SSRIs, carbamazepine or oxcarbazepine, older adults, heart failure, cirrhosis, after surgery, low-solute diets (beer potomania), marathon runners.",
+  "In psychiatric patients, think of compulsive water drinking."],
+ugib:["Vomiting blood or coffee-ground material, or black tarry stools (melena).",
+  "A brisk upper bleed can cause red blood per rectum with low blood pressure.",
+  "Risk: NSAIDs, aspirin, anticoagulants, H. pylori, alcohol, cirrhosis (varices). A BUN-to-creatinine ratio over 30 suggests an upper source."],
+cirrhosis:["Known or suspected cirrhosis with new ascites, jaundice, confusion or asterixis, GI bleeding, or AKI.",
+  "Look for the trigger: infection (SBP), GI bleed, alcohol, missed lactulose, too much diuretic, constipation, sedatives.",
+  "Clues to chronic liver disease: spider angiomas, palmar erythema, low platelets."],
+etoh:["Daily heavy drinking with the last drink 6–24 h ago: tremor, sweating, anxiety, fast heart rate, high blood pressure, nausea.",
+  "Seizures at 6–48 h, hallucinations at 12–48 h, delirium tremens at 48–96 h.",
+  "Ask every admitted patient (AUDIT-C). Unexplained agitation or fast heart rate on hospital day 2–3 is withdrawal until proven otherwise."],
+chestpain:["Pressure-like chest discomfort at rest or with exertion, spreading to the arm or jaw, with sweating, nausea, or breathlessness.",
+  "Women, older adults, and people with diabetes often have atypical symptoms: breathlessness, fatigue, or epigastric pain.",
+  "ECG within 10 minutes and serial high-sensitivity troponin."],
+syncope:["Brief loss of consciousness with fast, full, spontaneous recovery.",
+  "Red flags for a cardiac cause: during exertion or lying down, palpitations first, no warning, structural heart disease, abnormal ECG, family history of sudden death.",
+  "Favors seizure: long confusion afterward, a bitten side of the tongue, prolonged jerking."],
+htnemerg:["Very high blood pressure (often over 180/120) with new organ damage: chest pain, pulmonary edema, neurologic deficit, confusion, headache with vision change, AKI, or preeclampsia.",
+  "High blood pressure alone in the hospital is not an emergency. Look for pain, anxiety, missed home medicines, or withdrawal."],
+vte:["DVT: one-sided leg swelling, pain, or warmth; calf 3 cm or more bigger than the other side.",
+  "PE: sudden breathlessness, pleuritic pain, fast heart rate, low oxygen, fainting, or coughing blood.",
+  "Risk: immobility, recent surgery, cancer, prior VTE, pregnancy or estrogen, hospital stay. Use the Wells score with D-dimer to decide on imaging."],
+anemia:["Usually found on labs. Or fatigue, breathlessness on exertion, pallor, fast heart rate, chest pain, or fainting.",
+  "A sudden drop: look for bleeding (GI, retroperitoneal on anticoagulants, after a procedure) or hemolysis.",
+  "In the hospital, frequent blood draws and IV fluids lower hemoglobin too."],
+lowk:["Usually found on labs. Or weakness, cramps, ileus, palpitations, arrhythmias (U waves on ECG).",
+  "At risk: diuretics, vomiting, diarrhea, NG suction, insulin, beta-agonists, alcohol use, refeeding.",
+  "Low magnesium keeps potassium from correcting."],
+pancreatitis:["Sudden severe upper abdominal pain going through to the back, with nausea and vomiting.",
+  "Diagnosis needs 2 of 3: typical pain, lipase 3 times normal or more, imaging findings.",
+  "Causes: gallstones, alcohol, triglycerides 1000 or more, after ERCP, high calcium, some drugs (azathioprine, valproate)."],
+cdiff:["New diarrhea (3 or more unformed stools in 24 h) during or within about 3 months after antibiotics. Highest risk: clindamycin, fluoroquinolones, cephalosporins, carbapenems.",
+  "Other risks: hospital or nursing home stay, age 65 or older, PPIs, chemotherapy, IBD, a previous episode.",
+  "Easy to miss: an unexplained high white count, or ileus and a swollen belly without diarrhea in an inpatient."],
+ahep:["Heavy drinking for months with new jaundice in the last 8 weeks.",
+  "Typical labs: AST over 50, AST-to-ALT ratio over 1.5, both under 400, bilirubin over 3 (NIAAA).",
+  "Fever, a tender enlarged liver, and a high white count can occur without infection. Still screen for infection."],
+hyperglyc:["Any inpatient with glucose over 140 mg/dL (ADA).",
+  "Common in known diabetes, steroids, tube feeds or TPN, and critical illness.",
+  "Check an A1c if none in the past 3 months."],
+hypoglyc:["Glucose under 70 mg/dL. Sweating, tremor, palpitations, hunger, confusion, seizures.",
+  "Beta-blockers and older age can hide the warning symptoms.",
+  "At risk: insulin or sulfonylureas with less eating, NPO, held tube feeds, kidney or liver failure, sepsis, a steroid taper."],
+hypercalc:["Usually found on labs. Or constipation, frequent urination, confusion, fatigue, kidney stones.",
+  "Outpatients: usually primary hyperparathyroidism. Inpatients: usually cancer (PTHrP, bone metastases, myeloma).",
+  "Also: thiazides, lithium, too much vitamin D, immobilization."],
+delirium:["A change in attention and awareness over hours to days that comes and goes.",
+  "Quiet, sleepy (hypoactive) delirium is the type most often missed.",
+  "At risk: age 65 or older, dementia, poor vision or hearing, surgery, infection, sedatives or anticholinergics, alcohol withdrawal, urinary retention, constipation, poor sleep."],
+asthma:["Known asthma with increasing breathlessness, wheeze, cough, or chest tightness.",
+  "Triggers: viral infection, allergens, smoke, stopping the controller inhaler, NSAIDs in aspirin-sensitive asthma.",
+  "Danger signs: can't finish sentences, quiet chest, drowsiness, normal or rising CO2."],
+stones:["Sudden severe cramping flank pain that moves to the groin, with nausea and blood in the urine.",
+  "The patient can't get comfortable (unlike peritonitis, where they lie still).",
+  "Fever with a blocked kidney is an emergency: it needs drainage."],
+footinf:["A diabetic foot ulcer with 2 or more signs of inflammation: redness, warmth, swelling, tenderness, or pus (IWGDF/IDSA).",
+  "Think of osteomyelitis: positive probe-to-bone, ulcer over 2 cm² or deep, visible bone, a sausage toe, ESR over 70, or no healing despite offloading.",
+  "Neuropathy and poor blood flow hide pain and redness."],
+neutfever:["Temperature 38.3 °C once, or 38.0 °C for over 1 hour, with ANC under 500 or expected to fall under 500 within 48 h.",
+  "Usually 7–14 days after chemotherapy.",
+  "Fever may be the only sign, and steroids can hide it. Antibiotics within 60 minutes."],
+lgib:["Red or maroon blood per rectum.",
+  "Causes: diverticular bleeding (painless), angiodysplasia, ischemic colitis (pain, older, vascular disease), hemorrhoids, after polyp removal, cancer.",
+  "Heavy bleeding with low blood pressure: about 10–15% come from an upper source."],
+
+fm_htn:["Screen all adults 18 and older (USPSTF): yearly if 40 or older or at risk, every 3–5 years if 18–39 with normal readings.",
+  "Confirm with home or ambulatory readings before diagnosing.",
+  "Think of a secondary cause: onset before 30, resistant hypertension, low potassium (aldosteronism), sudden worsening, snoring or sleep apnea."],
+fm_t2d:["Screen adults 35–70 with overweight or obesity (USPSTF 2021). ADA: all adults 35 and older, and younger adults with BMI 25 or more (23 or more if Asian American) plus a risk factor.",
+  "Risk factors: family history, gestational diabetes, PCOS, high blood pressure, high lipids, prediabetes, high-risk ethnicity.",
+  "Symptoms: thirst, frequent urination, weight loss, blurred vision, recurrent infections."],
+fm_lipids:["Check a lipid panel in adults at least every 5 years from age 20 (ACC/AHA), and in children once at 9–11 and again at 17–21.",
+  "LDL 190 or higher, or a family history of early heart disease: think familial hypercholesterolemia and test family members.",
+  "Check more often with diabetes, CKD, or high blood pressure."],
+fm_asthma:["Recurrent wheeze, cough (worse at night, with exercise, cold air, or allergens), chest tightness, or breathlessness that varies over time.",
+  "Often with eczema, allergic rhinitis, or a family history of asthma.",
+  "Confirm with spirometry showing obstruction that improves with a bronchodilator."],
+fm_copd:["Age 40 or older with ongoing breathlessness, cough, sputum, or repeated 'bronchitis', plus exposure: 10 or more pack-years, wood or biomass smoke, workplace dust.",
+  "Confirm with post-bronchodilator FEV1/FVC under 0.70.",
+  "Don't screen people without symptoms with spirometry (USPSTF)."],
+fm_depression:["Screen all adults and adolescents 12 and older, including during pregnancy and after birth (USPSTF): PHQ-2, then PHQ-9 if positive.",
+  "Clues: fatigue, poor sleep, unexplained pain, frequent visits, poorly controlled chronic disease, substance use.",
+  "When positive, always ask about thoughts of suicide."],
+fm_thyroid:["Fatigue, feeling cold, weight gain, constipation, dry skin, hair loss, heavy or irregular periods, low mood, high LDL.",
+  "Check TSH with these symptoms, high cholesterol, infertility, before pregnancy if at risk, and on amiodarone, lithium, or checkpoint inhibitors.",
+  "Not recommended for screening adults without symptoms (USPSTF)."],
+fm_obesity:["Measure BMI at least yearly in all adults: 30 or more is obesity, 25–29.9 overweight (lower cutoffs for Asian patients, 27.5 or more).",
+  "Waist over 102 cm (40 in) in men or 88 cm (35 in) in women adds risk.",
+  "Screen for complications: diabetes, sleep apnea, fatty liver (MASLD), high blood pressure."],
+fm_osteo:["DXA for all women 65 and older, and postmenopausal women under 65 at higher risk (USPSTF 2025).",
+  "Think of it after a fragility fracture (fall from standing or less), height loss of 4 cm or more, or kyphosis.",
+  "At risk: prednisone 5 mg or more for 3 months or longer, aromatase inhibitors, androgen deprivation, low weight, smoking, heavy alcohol."],
+fm_throat:["Sore throat with fever, tonsil exudate, tender front neck nodes, and no cough (Centor criteria).",
+  "Most common at ages 5–15, in winter and spring.",
+  "Cough, runny nose, hoarseness, or pink eye point to a virus.",
+  "Red flags: drooling, trouble opening the mouth, muffled voice, one-sided swelling (peritonsillar abscess)."],
+fm_sinus:["Congestion plus purulent drainage or facial pain or pressure.",
+  "Bacterial if 10 days or more without improvement, a severe start (39 °C or higher with purulent drainage for 3–4 days), or worse after getting better.",
+  "Red flags: swelling around the eye, vision change, severe headache, confusion."],
+fm_uti:["Painful urination, frequency, urgency, or suprapubic pain in a woman who isn't pregnant, with no vaginal discharge or irritation.",
+  "Painful urination plus frequency, without discharge, is over 90% likely to be a UTI.",
+  "Fever, flank pain, chills, or vomiting: think pyelonephritis."],
+fm_otitis:["A child with ear pain (ear pulling, fussiness), fever, and a recent cold.",
+  "Diagnosis needs a bulging eardrum, or new ear drainage, or mild bulging with ear pain under 48 h or an intensely red eardrum (AAP 2013).",
+  "Peak age 6–24 months. Daycare, smoke exposure, and bottle-feeding raise the risk."],
+fm_lbp:["Back pain with or without sciatica. Most is nonspecific and improves within weeks.",
+  "Red flags: new pain after 50, history of cancer, weight loss, fever, IV drug use, immunosuppression, saddle numbness, urinary retention, worsening weakness, trauma, osteoporosis."],
+fm_ankle:["A rolled ankle with pain, swelling, and bruising.",
+  "X-ray only if the Ottawa rules are positive: bone tenderness at the back edge or tip of either malleolus, the base of the 5th metatarsal, or the navicular, or unable to take 4 steps both right after the injury and in clinic."],
+fm_cough:["Cough under 3 weeks, often after a cold, with or without sputum: usually viral bronchitis.",
+  "Think pneumonia: heart rate over 100, breathing rate over 24, temperature over 38 °C, or focal lung findings.",
+  "Coughing fits with vomiting afterward or a whoop: think pertussis. Test for flu or COVID when they are circulating."],
+fm_infantfever:["An infant 8–60 days old with a rectal temperature of 38.0 °C or higher, at home or in clinic (AAP 2021).",
+  "Well-appearing infants can still have a UTI (most common), bacteremia, or meningitis.",
+  "Ill-appearing, or under 8 days old: not this pathway. Send to the ED."],
+
+n_stroke:["Sudden focal deficit: face droop, arm or leg weakness, trouble speaking or understanding, vision loss, or imbalance (BE-FAST).",
+  "Time last known well decides treatment.",
+  "Back-of-the-brain strokes (vertigo, double vision, slurred speech, ataxia) are easy to miss. Check glucose first."],
+n_tia:["A sudden focal deficit, usually under 1 hour, that resolves completely.",
+  "Typical: one-sided weakness, trouble speaking, or vision loss in one eye.",
+  "Isolated dizziness, confusion, fainting, or tingling alone is rarely a TIA."],
+n_ich:["Sudden headache, vomiting, lower level of consciousness, and a focal deficit, often with very high blood pressure.",
+  "Risk: high blood pressure, anticoagulants, amyloid angiopathy (older, lobar bleeds), cocaine or methamphetamine.",
+  "You can't tell it from an ischemic stroke without a CT."],
+n_sah:["Thunderclap headache that peaks within 1 minute, 'the worst headache of my life', with neck stiffness, vomiting, fainting, or a seizure.",
+  "Ottawa SAH rule (alert patient with a new severe headache): age 40 or older, neck pain or stiffness, witnessed loss of consciousness, onset with exertion, thunderclap onset, or limited neck flexion.",
+  "A smaller 'sentinel' headache may come days before."],
+n_status:["A convulsive seizure lasting 5 minutes or more, or repeated seizures without recovery in between.",
+  "Nonconvulsive status: still confused or comatose after a seizure, subtle twitching, or eye deviation. Needs EEG.",
+  "Causes: missed antiseizure medicines, alcohol withdrawal, stroke, infection, metabolic problems, drugs."],
+n_seizure1:["A witnessed event with loss of awareness, stiffening then rhythmic jerking, a bitten side of the tongue, incontinence, and confusion afterward.",
+  "Unlike fainting: longer jerking, prolonged confusion, blue lips.",
+  "Look for provoking causes: sleep loss, alcohol, drugs, low glucose, low sodium."],
+n_gbs:["Weakness rising from the legs over days to 4 weeks, both sides, with weak or absent reflexes.",
+  "Often 1–6 weeks after diarrhea (Campylobacter) or a respiratory infection.",
+  "Back pain, tingling, facial weakness, swings in heart rate and blood pressure. Watch breathing (FVC)."],
+n_mg:["Known myasthenia with worse droopy eyelids, double vision, slurred speech, trouble swallowing, or neck or limb weakness that worsens with use.",
+  "Crisis: breathlessness, weak cough, can't count to 20 in one breath.",
+  "Triggers: infection, surgery, pregnancy, starting steroids, drugs (fluoroquinolones, aminoglycosides, magnesium, beta-blockers, checkpoint inhibitors)."],
+n_ms:["A young adult (20–40, more often women) with neurologic symptoms developing over days and lasting over 24 h.",
+  "Classic: painful vision loss in one eye (optic neuritis), numbness, weakness, double vision, or an electric feeling down the spine when bending the neck.",
+  "Rule out a pseudo-relapse from infection (often a UTI) or heat."],
+n_mening:["Fever, headache, stiff neck, and confusion. At least 2 of these 4 are present in 95%.",
+  "A petechial rash suggests meningococcus.",
+  "Older and immunosuppressed patients may have only confusion. Encephalitis: fever with confusion, behavior change, seizures, or focal signs (think HSV)."],
+n_cord:["Back pain with new leg weakness, a sensory level, bowel or bladder problems, or saddle numbness.",
+  "Cancer history: cord compression. Fever or IV drug use: epidural abscess. On anticoagulants: hematoma.",
+  "Pain at night or at rest is a warning sign."],
+n_vertigo:["Constant vertigo with nausea and trouble walking (acute vestibular syndrome): use HINTS to tell vestibular neuritis from stroke.",
+  "Brief spinning (under 1 minute) when rolling over in bed: BPPV. Do the Dix-Hallpike.",
+  "Red flags: new headache or neck pain, can't walk, other neurologic signs, vascular risk factors."],
+n_headache:["Recurrent headaches with nausea, sensitivity to light and sound, worse with activity: migraine.",
+  "SNOOP4 red flags: systemic signs, neurologic deficit, sudden onset, new after 50, pattern change, positional, papilledema, pregnancy, triggered by coughing or straining."],
+n_bells:["One-sided facial weakness developing over 72 h or less, including the forehead (can't raise the eyebrow or close the eye).",
+  "Forehead spared: think of a central cause such as stroke.",
+  "Ear pain, taste change, or sound sensitivity are common. Check for blisters (Ramsay Hunt), Lyme exposure, and weakness on both sides."]
+};
+const SUSPECT_SCREEN = ["fm_htn","fm_t2d","fm_lipids","fm_depression","fm_osteo","fm_obesity"];
+for(const k in SUSPECT) if(PROB[k]){ PROB[k].suspect=SUSPECT[k]; if(SUSPECT_SCREEN.includes(k)) PROB[k].suspectLabel="Who to screen or test"; }
+
 /* Preventive care: USPSTF A/B and CDC schedules (sourced per item). */
 const PREV = {
 risks:[
@@ -15266,7 +16774,7 @@ function renderProb(){
   <h1 class="pagetitle">${esc(P.name)}</h1>
   ${step(1,`Is it really ${esc(P.short||P.name)}?`, (P.mimics||[]).length||(P.confirm||[]).length?`
     ${(P.mimics||[]).length?`<div class="mimics">${P.mimics.map(([dx,cl])=>`<div class="mim"><b>${esc(dx)}</b><span>${esc(cl)}</span></div>`).join("")}</div>`:""}
-    ${(P.confirm||[]).length?`<p class="olab">Tests that settle it</p>${ul(P.confirm)}`:""}`:"")}
+    ${(P.confirm||[]).length?`<p class="olab">Making the diagnosis</p>${ul(P.confirm)}`:""}`:"")}
   ${step(2,"How sick, and where?", `${(PROB_SCORES[k]||[]).map(id=>scoreHTML(k,id)).join("")}${ul(P.size)}${(P.dispo||[]).length?`<p class="olab">Where they go</p>${ul(P.dispo)}`:""}`)}
   ${step(3,"Day 0: orders", `${(P.forks||[]).length?`<div class="forks">${P.forks.map(f=>`<div class="fork"><span>${esc(f.q)}</span><div class="seg"><button data-fork="${f.k}" data-fv="0" aria-pressed="${!ans[f.k]}">No</button><button data-fork="${f.k}" data-fv="1" aria-pressed="${!!ans[f.k]}">Yes</button></div></div>`).join("")}</div>`:""}
     ${blocks.map(b=>`<div class="oblk"><p class="olab">${esc(b.label||"")}</p>${regimenHTML(b.items||[],ans)}</div>`).join("")}
@@ -15289,8 +16797,8 @@ function renderAbxF(){
   const el=$("#abxfbody"), cur=ABXF.find(x=>x.k===state.abxf);
   el.innerHTML=`<h1 class="pagetitle">Antibiotic finder</h1>
   
-  <div class="afwrap"><nav class="aflist">${ABXF_AREAS.map(a=>{ const xs=ABXF.filter(x=>x.area===a); return xs.length?`<p class="grp-h">${a}</p>${xs.map(x=>`<button class="entry" data-abxf="${x.k}" aria-current="${x.k===state.abxf}"><b>${esc(x.inf)}</b></button>`).join("")}`:""; }).join("")}</nav>
-  <div class="afmain">${cur?`<h2 class="lprompt" style="margin-top:0">${esc(cur.inf)}</h2>
+  <div class="afwrap${cur?" has-cur":""}"><nav class="aflist">${ABXF_AREAS.map(a=>{ const xs=ABXF.filter(x=>x.area===a); return xs.length?`<p class="grp-h">${a}</p>${xs.map(x=>`<button class="entry" data-abxf="${x.k}" aria-current="${x.k===state.abxf}"><b>${esc(x.inf)}</b></button>`).join("")}`:""; }).join("")}</nav>
+  <div class="afmain">${cur?`<button class="linkbtn afback" data-afback="abxf">← All infections</button><h2 class="lprompt" style="margin-top:0">${esc(cur.inf)}</h2>
     <p class="olab">First line${cur.first.length>1?" (any one)":""}</p>${cur.first.map((r,i)=>`<div class="oblk">${cur.first.length>1?`<p class="olab sm">Option ${i+1}</p>`:""}${regimenHTML(r)}</div>`).join("")}
     ${(cur.allergy||[]).length?`<p class="olab">Severe beta-lactam allergy</p>${cur.allergy.map(r=>`<div class="oblk">${regimenHTML(r)}</div>`).join("")}`:""}
     ${(cur.notes||[]).length?`<ul class="pb">${cur.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
@@ -15397,7 +16905,7 @@ function renderBund(){
 
 /* ---------- Simplified problem page: four tabs (Workup · Admit · Day 1–3 · Home) ---------- */
 const PTABS=[["workup","Workup"],["admit","Admit"],["day","Day 1–3"],["home","Home"]];
-state.ptab="admit"; state.ptabFor=null; state.bchk={};
+state.ptab="workup"; state.ptabFor=null; state.bchk={};
 /* Split a long question into a short question and a muted hint */
 function qSplit(q){
   let m=q, h="";
@@ -15419,13 +16927,14 @@ function renderProb(){
     return;
   }
   const k=state.prob, P=PROB[k], ans=state.pans[k]=state.pans[k]||{}, c=crcl();
-  if(state.ptabFor!==k){ state.ptab="admit"; state.ptabFor=k; }
+  if(state.ptabFor!==k){ state.ptab="workup"; state.ptabFor=k; }
   const ids=PROB_SCORES[k]||[], linked=f=>ids.filter(id=>SCORES[id].setFork&&SCORES[id].setFork.k===f), free=ids.filter(id=>!SCORES[id].setFork||!(P.forks||[]).some(f=>f.k===SCORES[id].setFork.k));
   const sec=(t,body)=>body?`<p class="olab">${t}</p>${body}`:"";
   let body="";
   if(state.ptab==="workup") body=`
+    ${sec(P.suspectLabel||"When to suspect it",ulc(P.suspect))}
     ${(P.mimics||[]).length?sec(`Is it really ${esc(P.short||P.name)}?`,`<div class="mimics">${P.mimics.slice(0,4).map(([dx,cl])=>`<div class="mim"><b>${esc(dx)}</b><span>${esc(cl)}</span></div>`).join("")}</div>${P.mimics.length>4?`<details class="more"><summary>${P.mimics.length-4} more</summary><div class="mimics">${P.mimics.slice(4).map(([dx,cl])=>`<div class="mim"><b>${esc(dx)}</b><span>${esc(cl)}</span></div>`).join("")}</div></details>`:""}`):""}
-    ${sec("Tests that settle it",ulc(P.confirm))}
+    ${sec("Making the diagnosis",ulc(P.confirm))}
     ${free.length?sec("Scores",free.map(id=>scoreHTML(k,id)).join("")):""}
     ${sec(P.clinic?"Stage it":"How sick",ulc(P.size,2))}
     ${sec(P.clinic?"Clinic, refer, or ED":"Where they go",ulc(P.dispo,2))}`;
@@ -15939,7 +17448,7 @@ function renderTools(){
     const res = items.length
       ? `<div class="tres${r.band&&r.n?" on":""}"><span class="tnum">${r.hide||!r.n?"":r.t}</span><div><b>${r.band&&r.n?esc(r.band[1]):"Answer the items"}</b><small>${r.n}/${r.need} answered</small></div><button class="linkbtn" data-treset="${id}">Reset</button></div>`
       : `<div class="tres"><div><b>Questions not shown</b><small>${esc(T.license||"")}</small></div></div>`;
-    main=`<h2 class="lprompt" style="margin-top:0">${esc(T.full||T.name)}</h2>
+    main=`<button class="linkbtn afback" data-afback="tools">← All scales</button><h2 class="lprompt" style="margin-top:0">${esc(T.full||T.name)}</h2>
     <p class="note" style="margin-top:-4px">${esc(T.use||"")}</p>
     ${res}
     ${T.form?`<p class="note"><a href="${T.form[1]}" target="_blank" rel="noopener">${esc(T.form[0])} ↗</a></p>`:""}
@@ -15951,7 +17460,7 @@ function renderTools(){
     ${T.link?`<p><a class="linkbtn" href="#problems.${T.link}">Open the alcohol withdrawal page (internal medicine) →</a></p>`:""}
     <p class="use-src">${T.license?esc(T.license[0].toUpperCase()+T.license.slice(1))+". ":""}Sources: ${(T.src||[]).map(([l,h])=>`<a href="${h}" target="_blank" rel="noopener">${esc(l)}</a>`).join(" · ")}</p>`;
   }
-  el.innerHTML=`<h1 class="pagetitle">Scales</h1><div class="afwrap">${list}<div class="afmain">${main}</div></div>`;
+  el.innerHTML=`<h1 class="pagetitle">Scales</h1><div class="afwrap${T?" has-cur":""}">${list}<div class="afmain">${main}</div></div>`;
 }
 function setToolAns(id,k,v){ const a=state.tans[id]=state.tans[id]||{}; if(a[k]===v) delete a[k]; else a[k]=v; renderTools(); }
 
@@ -18154,6 +19663,7 @@ function renderSettings(){
   $("#setbody").innerHTML=`<h1 class="pagetitle">Settings</h1>
   <div class="setsec"><h2>Appearance</h2>
     <div class="setrow"><span>Theme</span><div class="seg" role="group" aria-label="Theme"><button data-setmode="system">System</button><button data-setmode="light">Light</button><button data-setmode="dark">Dark</button></div></div>
+    <div class="setrow"><span>Open Affinity to</span><select class="setsel" data-setstart aria-label="Open Affinity to"><option value="home">Home screen</option>${SPEC_ORDER.map(k=>`<option value="${k}" ${getPref("start","home")===k?"selected":""}>${esc(SPECS[k].name)}</option>`).join("")}</select></div>
     <div class="setrow"><span>Style</span><div class="seg" role="group" aria-label="Style"><button data-setstyle="modern">Modern</button><button data-setstyle="swiss">Swiss box</button></div></div></div>
   <div class="setsec"><h2>Your data</h2>
     <p>Recent pages, flashcard progress, and display settings are stored only in this browser. Nothing is sent to a server, and there are no accounts or tracking.</p>
@@ -18458,7 +19968,8 @@ document.addEventListener("click", e=>{
   const pk=e.target.closest("[data-prisk]"); if(pk){ state.prisk[pk.dataset.prisk]=!state.prisk[pk.dataset.prisk]; state.priskOpen=true; renderPrev(); return; }
   const trb=e.target.closest("[data-trial]"); if(trb){ const k=trb.dataset.trial, nar=(window.matchMedia?matchMedia("(max-width:760px)").matches:innerWidth<760); state.trial=(nar&&state.trial===k)?null:k; setView("trv"); if(nar){ const b=$(`#trvbody [data-trial="${k}"]`); if(b){ const y=b.getBoundingClientRect().top; if(y<70||y>innerHeight*0.6) window.scrollBy(0,y-80); } } return; }
   const clb=e.target.closest("[data-cls]"); if(clb){ state.cls=clb.dataset.cls; setView("cls"); window.scrollTo(0,0); return; }
-  const tlb=e.target.closest("[data-tool]"); if(tlb){ state.tool=tlb.dataset.tool; setView("tools"); if(innerWidth<760) $("#toolsbody .afmain").scrollIntoView(); return; }
+  const tlb=e.target.closest("[data-tool]"); if(tlb){ state.tool=tlb.dataset.tool; setView("tools"); if(innerWidth<=760) window.scrollTo(0,0); return; }
+  const afb=e.target.closest("[data-afback]"); if(afb){ if(afb.dataset.afback==="abxf") state.abxf=null; else state.tool=null; setView(afb.dataset.afback); window.scrollTo(0,0); return; }
   const ta=e.target.closest("[data-tans]"); if(ta){ const [id,k,v]=ta.dataset.tans.split("|"); setToolAns(id,k,+v); return; }
   const tr=e.target.closest("[data-treset]"); if(tr){ state.tans[tr.dataset.treset]={}; renderTools(); return; }
   const pt=e.target.closest("[data-ptab]"); if(pt){ state.ptab=pt.dataset.ptab; renderProb(); return; }
@@ -18468,7 +19979,7 @@ document.addEventListener("click", e=>{
   const si=e.target.closest("[data-sci]"); if(si){ const [pr,id,key]=si.dataset.sci.split("|"); toggleScoreItem(pr,id,key); renderProb(); return; }
   if(e.target.closest("[data-apcopy]")){ const t=$("#aptext"); try{ navigator.clipboard.writeText(t.value).then(()=>{ $("#apmsg").textContent="Copied"; }); }catch(err){ t.select(); document.execCommand("copy"); $("#apmsg").textContent="Copied"; } return; }
   const fk=e.target.closest("[data-fork]"); if(fk){ const a=state.pans[state.prob]=state.pans[state.prob]||{}; a[fk.dataset.fork]=fk.dataset.fv==="1"; renderProb(); return; }
-  const af=e.target.closest("[data-abxf]"); if(af){ state.abxf=af.dataset.abxf; setView("abxf"); return; }
+  const af=e.target.closest("[data-abxf]"); if(af){ state.abxf=af.dataset.abxf; setView("abxf"); if(innerWidth<=760) window.scrollTo(0,0); return; }
   const la=e.target.closest("[data-lans]"); if(la){ lAnswer(la.dataset.lans); return; }
   if(e.target.closest("[data-lnext]")){ lNext(); return; }
   const lgb=e.target.closest("[data-lgrp]"); if(lgb){ lNewRound(lgb.dataset.lgrp||null); renderLearn(); window.scrollTo(0,0); return; }
@@ -18545,6 +20056,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="/" && !["INPUT","SELECT"].
 
 try{ const u=localStorage.getItem("affinity.units"); if(u) state.pt.units=u; }catch(_){}
 readHash();
+if(state.view==="root"){ const st=getPref("start","home"); if(SPECS[st]){ state.spec=st; state.view=SPECS[st].start; } }
 renderConds(); setView(state.view);
 
 </script>
