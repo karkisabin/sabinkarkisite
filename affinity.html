@@ -43,18 +43,18 @@
   --sev-avoid:#f0676a; --sev-adjust:#eaa53c; --sev-monitor:#6aa6ea; --ok:#5fc08a; color-scheme:dark }
 
 *{box-sizing:border-box}
-#splash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .45s ease}
+#splash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .3s ease}
 #splash.out{opacity:0;pointer-events:none}
 .sp-in{display:flex;flex-direction:column;align-items:center;gap:14px}
 .sp-svg{width:min(78vw,380px);height:auto;overflow:visible;filter:drop-shadow(0 0 3px rgba(123,92,255,.55)) drop-shadow(0 0 2px rgba(225,79,208,.35))}
 .sp-glow{opacity:.6}
 .sp-dot{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0}
-#splash.dot-on .sp-dot{animation:spPop .5s cubic-bezier(.2,.9,.3,1.4) forwards}
+#splash.dot-on .sp-dot{animation:spPop .3s cubic-bezier(.2,.9,.3,1.4) forwards}
 @keyframes spPop{to{transform:scale(1);opacity:1}}
 .sp-old{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bfe6ff 0 18%,#2d8fd6 40%,#0f4f86 100%);box-shadow:0 0 0 2px var(--ink);animation:spLens .7s cubic-bezier(.2,.9,.3,1.25) both}
 .sp-word{font-family:var(--f-display);font-weight:700;font-size:40px;letter-spacing:-.02em;color:var(--ink);animation:spUp .55s .25s ease-out both}
 .sp-tag{font-size:14px;color:var(--muted);letter-spacing:.02em;opacity:0}
-#splash.go .sp-tag{animation:spUp .6s 1.9s ease-out both}
+#splash.go .sp-tag{animation:spUp .35s .8s ease-out both}
 @keyframes spLens{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* Swiss box style: grotesk type, square corners, hard rules, a solid drug-class band. */
@@ -213,7 +213,7 @@ details.mech[open]>summary{margin-bottom:12px}
 .sc-detail{margin:-6px 0 14px;font-size:13.5px;line-height:1.45;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--lv) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--lv) 30%,transparent)}
 .sc-detail b{color:var(--lv)}
 button.mark{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;position:relative}
-.betatag{position:absolute;right:-4px;bottom:-13px;font-family:var(--f-body,inherit);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1;pointer-events:none}
+.betatag{position:absolute;right:-2px;top:calc(100% + 7px);bottom:auto;font-family:var(--f-body,inherit);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1;pointer-events:none}
 .home{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:6px}
 .home h1{font-family:var(--f-display);font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
 .lede{margin:0;color:var(--muted);font-size:15px}
@@ -866,7 +866,7 @@ select[data-fcnew]{min-width:0!important}
 .titem{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important;margin:0!important}
 .rxi{background:none!important;border-top:0!important;border-right:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
 .ptabs + .pblock{border-top:0!important}
-@media (max-width:600px){.betatag{bottom:-13px;right:-15px;font-size:8.5px}}
+@media (max-width:600px){.betatag{top:calc(100% + 7px);right:-4px;font-size:8.5px}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
@@ -886,15 +886,15 @@ select[data-fcnew]{min-width:0!important}
 <script>(function(){ var s=document.getElementById("splash"), seen=false;
   try{ seen=sessionStorage.getItem("affinity.splash")==="1"; sessionStorage.setItem("affinity.splash","1"); }catch(e){}
   if(seen || navigator.webdriver){ s.remove(); return; }
-  var done=function(){ if(!s.isConnected) return; s.classList.add("out"); setTimeout(function(){ s.remove(); },450); };
+  var done=function(){ if(!s.isConnected) return; s.classList.add("out"); setTimeout(function(){ s.remove(); },300); };
   s.addEventListener("click",done);
-  var ps=[].slice.call(document.querySelectorAll("#aff-pen path")), L=ps.map(function(p){return p.getTotalLength();}), T=L.reduce(function(a,b){return a+b;},0), D=2200;
+  var ps=[].slice.call(document.querySelectorAll("#aff-pen path")), L=ps.map(function(p){return p.getTotalLength();}), T=L.reduce(function(a,b){return a+b;},0), D=1100;
   ps.forEach(function(p,i){ p.style.strokeDasharray=L[i]+" "+(L[i]+1); p.style.strokeDashoffset=L[i]; });
   function start(){ var t=0; s.classList.add("go");
     ps.forEach(function(p,i){ var d=D*L[i]/T;
       if(p.animate) p.animate([{strokeDashoffset:L[i]},{strokeDashoffset:0}],{duration:d,delay:t,easing:"linear",fill:"forwards"}); else p.style.strokeDashoffset=0;
       t+=d; });
-    setTimeout(function(){ s.classList.add("dot-on"); },D+80); setTimeout(done,D+1000); }
+    setTimeout(function(){ s.classList.add("dot-on"); },D+40); setTimeout(done,D+450); }
   /* wait until the page has actually painted, so the writing is visible from the first stroke */
   function ready(){ requestAnimationFrame(function(){ requestAnimationFrame(start); }); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ready); else ready(); })();</script>
