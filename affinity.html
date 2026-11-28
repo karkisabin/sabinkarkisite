@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Affinity: a clinical and drug guide for psychiatry, internal medicine, neurology, family medicine and anesthesiology, by Sabin Karki.">
-<title>Affinity</title>
+<meta name="description" content="Affinity (beta): an educational clinical reference and drug guide for psychiatry, internal medicine, neurology, family medicine and anesthesiology, by Sabin Karki.">
+<title>Affinity · Educational clinical reference (beta)</title>
 <link rel="manifest" href="/affinity.webmanifest">
 <link rel="apple-touch-icon" href="/affinity-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/affinity-192.png">
@@ -212,7 +212,8 @@ details.mech[open]>summary{margin-bottom:12px}
 .sc[aria-pressed="true"]{background:var(--lv);color:var(--surface);border-color:var(--lv)}
 .sc-detail{margin:-6px 0 14px;font-size:13.5px;line-height:1.45;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--lv) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--lv) 30%,transparent)}
 .sc-detail b{color:var(--lv)}
-button.mark{border:0;background:transparent;color:inherit;cursor:pointer;padding:0}
+button.mark{border:0;background:transparent;color:inherit;cursor:pointer;padding:0;position:relative}
+.betatag{position:absolute;right:-4px;bottom:-13px;font-family:var(--f-body,inherit);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1;pointer-events:none}
 .home{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:6px}
 .home h1{font-family:var(--f-display);font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
 .lede{margin:0;color:var(--muted);font-size:15px}
@@ -829,6 +830,43 @@ details.allbind[open]>summary{margin-bottom:6px}
   .add{margin-left:0}
 }
 @media (prefers-reduced-motion:no-preference){ .seg-fill,.pt{transition:all .25s ease} }
+
+/* Flatter layout: sections separated by rules, not boxed cards */
+.panel,.pblock,.afmain,.rxc,.trin,.pex{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:18px 0 8px!important;box-shadow:none!important}
+.afmain{border-top:0!important;padding-top:0!important;min-height:0}
+.dosebox{background:none!important;border:0!important;padding:4px 0!important}
+.usebox{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:14px 0!important}
+.score{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.pqs{gap:0!important}
+.pq{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important}
+.pq[aria-pressed="true"]{border-color:var(--line)!important}
+.pqs .score{margin:0!important;padding-left:14px}
+.ptabs{background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0!important;gap:0!important}
+.ptabs button{border-radius:0!important;padding:11px 4px!important;border-bottom:2px solid transparent!important;margin-bottom:-1px}
+.ptabs button[aria-selected="true"]{background:none!important;color:var(--ink)!important;border-bottom-color:var(--accent)!important}
+.cr{background:none!important;border:0!important;border-left:3px solid var(--cr)!important;border-radius:0!important}
+.flag{background:none!important;border:0!important;border-left:3px solid var(--sev)!important;border-radius:0!important}
+.pgrid{gap:0 28px!important}
+.pcard{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:13px 0!important}
+.pcard:hover b,.lprog:hover .lp-n,.gsr:hover b{color:var(--accent)}
+.lgrid{gap:0 28px!important}
+.lprog{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important}
+.gsr{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:10px 2px!important}
+.tool,.hc,.gl{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+.aflist{gap:0!important}
+.aflist .entry{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important}
+.aflist .entry[aria-current="true"],.aflist .entry.on{color:var(--accent)}
+.ptbar{background:var(--bg)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:10px 0!important;box-shadow:none!important}
+.ptbar.needs{border-bottom:2px solid var(--accent)!important}
+.tres{background:none!important;border:0!important;border-left:3px solid var(--accent)!important;border-radius:0!important}
+.fctier{background:none!important;border:0!important;border-left:3px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:4px 14px!important}
+.fctier[aria-pressed="true"]{border-left-color:var(--accent)!important}
+.fctier[aria-pressed="true"] b{color:var(--accent)}
+select[data-fcnew]{min-width:0!important}
+.titem{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important;margin:0!important}
+.rxi{background:none!important;border-top:0!important;border-right:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.ptabs + .pblock{border-top:0!important}
+@media (max-width:600px){.betatag{bottom:-13px;right:-15px;font-size:8.5px}}
 </style>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
@@ -863,7 +901,7 @@ details.allbind[open]>summary{margin-bottom:6px}
 <header class="band">
   <div class="wrap">
     <div class="navbtns"><button id="nav-back" aria-label="Back" title="Back" onclick="history.back()" disabled>‹</button><button id="nav-fwd" aria-label="Forward" title="Forward" onclick="history.forward()" disabled>›</button></div>
-    <button class="mark" id="home-link" aria-label="Affinity home"><svg class="wordmark" viewBox="-16 14 282 140" aria-hidden="true"><use href="#aff-word" fill="url(#aff-ink)" stroke="url(#aff-ink)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="250" cy="31" r="13" fill="url(#aff-sph)"/></svg></button>
+    <button class="mark" id="home-link" aria-label="Affinity home"><svg class="wordmark" viewBox="-16 14 282 140" aria-hidden="true"><use href="#aff-word" fill="url(#aff-ink)" stroke="url(#aff-ink)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="250" cy="31" r="13" fill="url(#aff-sph)"/></svg><span class="betatag">beta</span></button>
     <div class="specwrap">
       <button class="specbtn" id="specbtn" aria-haspopup="menu" aria-expanded="false">Choose a specialty ▾</button>
       <div class="specmenu" id="specmenu" role="menu" hidden></div>
@@ -19664,12 +19702,12 @@ function renderSettings(){
   <div class="setsec"><h2>Appearance</h2>
     <div class="setrow"><span>Theme</span><div class="seg" role="group" aria-label="Theme"><button data-setmode="system">System</button><button data-setmode="light">Light</button><button data-setmode="dark">Dark</button></div></div>
     <div class="setrow"><span>Open Affinity to</span><select class="setsel" data-setstart aria-label="Open Affinity to"><option value="home">Home screen</option>${SPEC_ORDER.map(k=>`<option value="${k}" ${getPref("start","home")===k?"selected":""}>${esc(SPECS[k].name)}</option>`).join("")}</select></div>
-    <div class="setrow"><span>Style</span><div class="seg" role="group" aria-label="Style"><button data-setstyle="modern">Modern</button><button data-setstyle="swiss">Swiss box</button></div></div></div>
+    </div>
   <div class="setsec"><h2>Your data</h2>
     <p>Recent pages, flashcard progress, and display settings are stored only in this browser. Nothing is sent to a server, and there are no accounts or tracking.</p>
     <div class="setbtns"><button class="setact" data-clrrecent="1">Clear recent pages</button><button class="setact" data-fcreset="1">Reset flashcard progress</button></div></div>
   <div class="setsec"><h2>About</h2>
-    <p>Affinity is a quick clinical reference for psychiatry, anesthesiology, internal medicine, neurology, and family medicine. It has drug cards, ward and clinic problem pages, scales, landmark trials, and flashcards. Made by <a href="https://sabinkarki.com" target="_blank" rel="noopener">Sabin Karki</a>.</p></div>
+    <p>Affinity is an educational clinical reference, currently in beta, for psychiatry, anesthesiology, internal medicine, neurology, and family medicine. It has drug cards, ward and clinic problem pages, scales, landmark trials, and flashcards. Made by <a href="https://sabinkarki.com" target="_blank" rel="noopener">Sabin Karki</a>.</p></div>
   <div class="setsec" id="disclaimer-sec"><h2>Medical disclaimer</h2>
     <p>Affinity is an educational reference for clinicians and trainees. It does not give medical advice and is not a substitute for clinical judgment, the full prescribing information, or your institution's guidelines and protocols.</p>
     <p>Content may contain errors or be out of date. Check doses, interactions, contraindications, and local resistance patterns against primary sources before making any clinical decision. Responsibility for patient care rests with the treating clinician.</p>
@@ -19953,7 +19991,7 @@ function setSpec(k){ if(state.spec!==k){ state.spec=k; state.hcond=null; state.c
 function getPref(k,d){ try{ return localStorage.getItem("affinity."+k)||d; }catch(e){ return d; } }
 function setPref(k,v){ try{ localStorage.setItem("affinity."+k,v); }catch(e){} }
 function applyLook(){ const r=document.documentElement, st=getPref("style","modern"), md=getPref("mode","system");
-  if(st==="swiss") r.setAttribute("data-style","swiss"); else r.removeAttribute("data-style");
+  r.removeAttribute("data-style");
   if(md==="system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme",md);
   document.querySelectorAll("[data-setstyle]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.setstyle===st)));
   document.querySelectorAll("[data-setmode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.setmode===md))); }
